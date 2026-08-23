@@ -17,6 +17,7 @@
       "dependencies": {
         "@effect/platform-bun": "catalog:",
         "@repo/contracts": "workspace:*",
+        "@repo/observability": "workspace:*",
         "@repo/policies": "workspace:*",
         "drizzle-orm": "catalog:",
         "effect": "catalog:",
@@ -54,6 +55,7 @@
         "@emotion/react": "^11.14.0",
         "@repo/api-client": "workspace:*",
         "@repo/contracts": "workspace:*",
+        "@repo/observability": "workspace:*",
         "@repo/policies": "workspace:*",
         "@tanstack/react-form": "catalog:",
         "@tanstack/react-query": "catalog:",
@@ -102,6 +104,18 @@
       "version": "0.0.0",
       "dependencies": {
         "@repo/policies": "workspace:*",
+        "effect": "catalog:",
+      },
+      "devDependencies": {
+        "@repo/typescript-config": "workspace:*",
+        "oxlint": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "packages/observability": {
+      "name": "@repo/observability",
+      "version": "0.0.0",
+      "dependencies": {
         "effect": "catalog:",
       },
       "devDependencies": {
@@ -520,6 +534,8 @@
     "@repo/contracts": ["@repo/contracts@workspace:packages/contracts"],
 
     "@repo/e2e": ["@repo/e2e@workspace:apps/e2e"],
+
+    "@repo/observability": ["@repo/observability@workspace:packages/observability"],
 
     "@repo/policies": ["@repo/policies@workspace:packages/policies"],
 

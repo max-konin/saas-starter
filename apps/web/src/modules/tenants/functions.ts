@@ -45,6 +45,7 @@ export const listTenants = createServerFn({ method: "GET" }).handler(() =>
 
       return yield* client.tenants.list();
     }),
+    { name: "tenants.list" },
   ),
 );
 
@@ -57,7 +58,7 @@ export const getMembers = createServerFn({ method: "GET" })
 
         return yield* client.currentTenant.listMembers();
       }),
-      data.tenantId,
+      { name: "tenants.listMembers", tenantId: data.tenantId },
     );
 
     // The console needs its own membership to evaluate the policies. It knows
@@ -89,7 +90,7 @@ export const addMember = createServerFn({ method: "POST" })
           payload: { userId: data.userId, role: data.role },
         });
       }),
-      data.tenantId,
+      { name: "tenants.addMember", tenantId: data.tenantId },
     ),
   );
 
@@ -105,7 +106,7 @@ export const changeMemberRole = createServerFn({ method: "POST" })
           payload: { role: data.role },
         });
       }),
-      data.tenantId,
+      { name: "tenants.changeMemberRole", tenantId: data.tenantId },
     ),
   );
 
@@ -118,6 +119,6 @@ export const removeMember = createServerFn({ method: "POST" })
 
         return yield* client.currentTenant.removeMember({ params: { userId: data.userId } });
       }),
-      data.tenantId,
+      { name: "tenants.removeMember", tenantId: data.tenantId },
     ),
   );

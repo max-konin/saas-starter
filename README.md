@@ -15,6 +15,7 @@ copying into the next service.
 - `@repo/contracts` — the HTTP contract: the API implements it, the console derives its client from it
 - `@repo/policies` — authorization predicates, evaluated by both sides
 - `@repo/api-client` — typed client built from the contract
+- `@repo/observability` — one telemetry layer both services provide at startup
 - `@repo/typescript-config` — shared `tsconfig.json` presets (`base`, `node`, `react-app`, `react-library`)
 
 Each package's README explains its own decisions; this file is the map.
@@ -50,3 +51,68 @@ bun run format
 
 One exception to the catalog: `apps/backend` pins `oxlint` and `typescript` to
 the exact versions `@effect/tsgo` ships patched binaries for — see its README.
+
+## Observability
+
+A request is one trace, from the click to the SQL. The console's server
+function opens the root span, the API client writes it into the outgoing
+request as a `traceparent` header, and the API parents its own request span on
+it — so the two services produce a single tree:
+
+```
+tenants.changeMemberRole            (web, server function)
+  http.client PATCH                 (web → API)
+    http.server PATCH               (API, user.id / tenant.id)
+      db.query                      (the membership lookup in the middleware)
+      tenants.changeMemberRole      (API, the use-case)
+        db.transaction
+          db.query  select … for update
+          db.query  update memberships …
+```
+
+Nothing in the code names a vendor. Both services read the same three
+variables, and with no endpoint set nothing is exported at all — telemetry is
+off in development until you ask for it:
+
+| Variable                      | Meaning                                                                              |
+| ----------------------------- | ------------------------------------------------------------------------------------ |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | where traces, logs and metrics go. Unset = no exporter                               |
+| `LOG_FORMAT`                  | `pretty` (default) for a terminal, `json` for a log pipeline                         |
+| `LOG_LEVEL`                   | `Info` by default; `Debug` adds one line per SQL statement                           |
+| `LOG_SQL_PARAMS`              | API only. Statement parameters carry row data — off unless you are debugging a query |
+
+To see it locally, run a collector and point both apps at it:
+
+```bash
+docker compose up -d otel      # Grafana + Tempo + Loki + Prometheus, one container
+OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 bun run dev
+```
+
+Grafana is on <http://localhost:3333> — Explore → Tempo → Search shows the
+traces, and a log line found in Loki links to the trace it was written under.
+
+### Dashboards
+
+Three arrive with the image (RED Metrics, classic and native histogram, plus a
+JVM one that stays empty here). The fourth is ours and lives in the repository:
+
+**SaaS Starter — Service Overview** (`docker/grafana/dashboards/`), provisioned
+into the container on startup, service picked with a variable:
+
+- rate, failure share and p95 across the service's requests
+- throughput and p95 per operation
+- **use-case outcomes** — one series per use-case and status, so a policy that
+  starts refusing is visible before anyone reports it
+- statements and transactions per second, and p95 transaction duration
+- the slowest traces and the matching logs, side by side
+
+It reads span metrics (`traces_spanmetrics_*`) that the collector derives from
+the traces themselves — no metric instrumentation in the application code. Edit
+a panel in the UI and export it back into `docker/grafana/dashboards/`; the
+container is disposable, the JSON is not.
+
+Logs are structured and carry the actor: the auth middleware annotates every
+line a request produces with `userId` and `tenantId`, so a use-case only logs
+what it decided (`member role changed`, `role change refused: tenant would lose
+its last owner`). Ids only — names and email addresses do not belong in a log
+pipeline.

@@ -1,6 +1,7 @@
 import type { ApiClient } from "@repo/api-client/ApiClient";
 import { notFound } from "@tanstack/react-router";
 import { Cause, Effect, Exit } from "effect";
+import { runTraced } from "../observability/telemetry.server";
 import { backendLayer } from "./client.server";
 
 /** A declared API failure, translated into words the console can show. */
@@ -36,17 +37,34 @@ const toRouterError = (error: { readonly _tag: string }) => {
   return new BackendError("The API is unavailable.");
 };
 
+export interface RunBackendOptions {
+  /**
+   * Names the span this call runs in, and through it every span the API opens
+   * underneath. Name it after the operation a person would recognise —
+   * `tenants.listMembers`, not `POST`.
+   */
+  readonly name: string;
+  /**
+   * The tenant the call acts within, when the endpoint is tenant-scoped.
+   */
+  readonly tenantId?: number;
+}
+
 /**
  * Runs a program against the API and translates its declared failures into the
  * primitives the router understands. A defect — a bug, not a declared failure —
  * is logged server-side with its full cause and reaches the browser only as a
  * generic message.
+ *
+ * The whole call runs inside one span, so a slow page has an answer: the trace
+ * shows whether the time went into the network, the API's authorization, or a
+ * single statement in Postgres.
  */
 export const runBackend = async <A, E extends { readonly _tag: string }>(
   effect: Effect.Effect<A, E, ApiClient>,
-  tenantId?: number,
+  { name, tenantId }: RunBackendOptions,
 ): Promise<A> => {
-  const exit = await Effect.runPromiseExit(effect.pipe(Effect.provide(backendLayer(tenantId))));
+  const exit = await runTraced(name, effect.pipe(Effect.provide(backendLayer(tenantId))));
 
   if (Exit.isSuccess(exit)) {
     return exit.value;

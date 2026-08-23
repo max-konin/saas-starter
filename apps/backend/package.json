@@ -19,6 +19,7 @@
   "dependencies": {
     "@effect/platform-bun": "catalog:",
     "@repo/contracts": "workspace:*",
+    "@repo/observability": "workspace:*",
     "@repo/policies": "workspace:*",
     "drizzle-orm": "catalog:",
     "effect": "catalog:"

@@ -7,26 +7,31 @@ import { isForeignKeyViolation, isUniqueViolation } from "../../../shared/db/Db.
 import { MembershipConflict } from "../errors.ts";
 import * as TenantMutations from "../models/mutations.ts";
 
-export const addMember = (input: AddMemberInput) =>
-  Effect.gen(function* () {
-    const role = input.role ?? "member";
+export const addMember = Effect.fn("tenants.addMember")(function* (input: AddMemberInput) {
+  const role = input.role ?? "member";
 
-    yield* authorize(TenantsPolicy.canAddMember(role));
+  yield* Effect.annotateCurrentSpan({ "member.user_id": input.userId, "member.role": role });
 
-    const { tenant } = yield* AuthContext;
+  yield* authorize(TenantsPolicy.canAddMember(role));
 
-    const inserted = TenantMutations.addMember({
-      tenantId: tenant.id,
-      userId: input.userId,
-      role,
-    });
+  const { tenant } = yield* AuthContext;
 
-    // only the two constraint violations are the caller's fault — a duplicate
-    // membership (23505) or an unknown user id (23503); anything else is
-    // infrastructure and stays a DbError
-    return yield* Effect.catchTag(inserted, "DbError", (error) =>
-      Effect.fail(
-        isUniqueViolation(error) || isForeignKeyViolation(error) ? new MembershipConflict() : error,
-      ),
-    );
+  const inserted = TenantMutations.addMember({
+    tenantId: tenant.id,
+    userId: input.userId,
+    role,
   });
+
+  // only the two constraint violations are the caller's fault — a duplicate
+  // membership (23505) or an unknown user id (23503); anything else is
+  // infrastructure and stays a DbError
+  const membership = yield* Effect.catchTag(inserted, "DbError", (error) =>
+    Effect.fail(
+      isUniqueViolation(error) || isForeignKeyViolation(error) ? new MembershipConflict() : error,
+    ),
+  );
+
+  yield* Effect.logInfo("member added", { userId: input.userId, role });
+
+  return membership;
+});

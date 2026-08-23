@@ -16,32 +16,39 @@ import { findMembership, lockOwners } from "../models/queries.ts";
  * locked — see `lockOwners` — so two concurrent removals cannot both pass the
  * last-owner check.
  */
-export const removeMember = (targetUserId: number) =>
-  Effect.gen(function* () {
-    const { tenant } = yield* AuthContext;
-    const db = yield* Db;
+export const removeMember = Effect.fn("tenants.removeMember")(function* (targetUserId: number) {
+  const { tenant } = yield* AuthContext;
+  const db = yield* Db;
 
-    return yield* db.withTransaction(
-      Effect.gen(function* () {
-        const target = yield* findMembership(tenant.id, targetUserId);
+  yield* Effect.annotateCurrentSpan({ "member.user_id": targetUserId });
 
-        if (Option.isNone(target)) {
-          return yield* new MembershipNotFound();
-        }
+  return yield* db.withTransaction(
+    Effect.gen(function* () {
+      const target = yield* findMembership(tenant.id, targetUserId);
 
-        yield* authorize(TenantsPolicy.canRemoveMember(targetUserId, target.value.role));
+      if (Option.isNone(target)) {
+        return yield* new MembershipNotFound();
+      }
 
-        const owners = yield* lockOwners(tenant.id);
+      yield* authorize(TenantsPolicy.canRemoveMember(targetUserId, target.value.role));
 
-        if (!TenantsPolicy.keepsAnOwnerAfterRemoval(target.value.role, owners)) {
-          return yield* new TenantMustKeepAnOwner();
-        }
+      const owners = yield* lockOwners(tenant.id);
 
-        const removed = yield* TenantMutations.removeMember(tenant.id, targetUserId);
+      if (!TenantsPolicy.keepsAnOwnerAfterRemoval(target.value.role, owners)) {
+        yield* Effect.logInfo("member removal refused: tenant would lose its last owner", {
+          userId: targetUserId,
+        });
 
-        if (!removed) {
-          return yield* new MembershipNotFound();
-        }
-      }),
-    );
-  });
+        return yield* new TenantMustKeepAnOwner();
+      }
+
+      const removed = yield* TenantMutations.removeMember(tenant.id, targetUserId);
+
+      if (!removed) {
+        return yield* new MembershipNotFound();
+      }
+
+      yield* Effect.logInfo("member removed", { userId: targetUserId });
+    }),
+  );
+});

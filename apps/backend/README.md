@@ -31,6 +31,30 @@ through locally is what the tests assert against.
 sequences, so it refuses to run with `NODE_ENV=production`. `db:reset` goes
 further — it drops and recreates the whole schema — and carries the same guard.
 
+## Logging and tracing
+
+`telemetryLayer` from `@repo/observability` is provided once, in `index.ts`;
+everything below it logs and traces without asking for a service. The root
+README documents the environment variables and how to run a collector locally.
+
+What this app adds on top:
+
+- **A span per use-case.** `Effect.fn("tenants.changeMemberRole")` names it, and
+  the use-case annotates it with the ids it acted on. A use-case also logs the
+  decision it made — including refusals, which are the interesting half.
+- **A span per statement.** `Db.use` runs each call as `db.query` with the SQL
+  as an attribute, and `withTransaction` wraps its statements in
+  `db.transaction`. A slow endpoint says which statement was slow.
+- **Actor annotations.** The auth middleware annotates the request span and
+  every log line under it with `userId`/`tenantId`, so nothing downstream has
+  to repeat itself.
+
+`src/shared/db/query-log.ts` is where drizzle's synchronous logger is bridged
+into Effect. Drizzle reports a statement from outside any fiber, so the
+statement is parked in an `AsyncLocalStorage` slot and re-emitted inside the
+fiber, where the log line inherits its span — read the comment there before
+changing it, the `await` placement is load-bearing.
+
 ## Pinned tool versions
 
 `oxlint` and `typescript` are pinned to exact versions here instead of using the

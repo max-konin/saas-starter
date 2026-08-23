@@ -3,6 +3,7 @@ import type { BunSQLQueryResultHKT } from "drizzle-orm/bun-sql";
 import { drizzle } from "drizzle-orm/bun-sql";
 import type { PgDatabase } from "drizzle-orm/pg-core";
 import { Config, Context, Data, Effect, Exit, Layer, Redacted } from "effect";
+import { queryLogger, tracedQuery, type QueryLogOptions } from "./query-log.ts";
 
 export class DbError extends Data.TaggedError("DbError")<{ cause: unknown }> {}
 
@@ -62,12 +63,13 @@ export const isForeignKeyViolation = (error: DbError): boolean =>
 /** Thrown inside a drizzle transaction callback to force a rollback. */
 const rollback = Symbol("rollback");
 
-const makeDb = (client: DrizzleClient): DbShape => ({
+const makeDb = (client: DrizzleClient, options: QueryLogOptions): DbShape => ({
   use: (f) =>
-    Effect.tryPromise({
-      try: () => f(client),
-      catch: (cause) => new DbError({ cause }),
-    }),
+    tracedQuery(
+      () => f(client),
+      (cause) => new DbError({ cause }),
+      options,
+    ),
 
   withTransaction: <A, E, R>(effect: Effect.Effect<A, E, R>) =>
     Effect.gen(function* () {
@@ -79,7 +81,7 @@ const makeDb = (client: DrizzleClient): DbShape => ({
 
         return client
           .transaction((tx) =>
-            run(Effect.provideService(effect, Db, makeDb(tx))).then((result) => {
+            run(Effect.provideService(effect, Db, makeDb(tx, options))).then((result) => {
               inner = result;
 
               if (Exit.isFailure(result)) {
@@ -102,19 +104,22 @@ const makeDb = (client: DrizzleClient): DbShape => ({
       }
 
       return yield* Effect.failCause(exit.cause);
-    }),
+    }).pipe(Effect.withSpan("db.transaction")),
 });
 
 export const DbLive = Layer.effect(
   Db,
   Effect.gen(function* () {
     const url = yield* Config.redacted("DATABASE_URL");
+    const logParams = yield* Config.boolean("LOG_SQL_PARAMS").pipe(Config.withDefault(false));
 
     const sql = yield* Effect.acquireRelease(
       Effect.sync(() => new SQL({ url: Redacted.value(url), max: 5 })),
       (pool) => Effect.promise(() => pool.close()),
     );
 
-    return makeDb(drizzle(sql));
+    // drizzle hands every statement to the logger; where it ends up is decided
+    // in `query-log.ts`, inside the fiber that issued it
+    return makeDb(drizzle(sql, { logger: queryLogger }), { logParams });
   }),
 );

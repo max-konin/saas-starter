@@ -161,6 +161,16 @@ is about to disappear.
 Queries do not retry (`router.tsx`): the failures here are the API's declared
 refusals — 401, 403, 404, 409 — and none of them get better by asking again.
 
+Every call into the API goes through `runBackend(effect, { name, tenantId })`,
+which runs it inside a span named after the operation. That span is the root of
+the trace: the API client writes it into the request as a `traceparent` header,
+so a slow page can be answered from the trace rather than guessed at — network,
+authorization, or one statement in Postgres. The runtime that owns the
+exporter lives in `shared/observability/telemetry.server.ts` and is built once,
+lazily, because a batching exporter has to outlive a single request. Browser
+telemetry is deliberately absent: the trace starts at the server function, and
+an OpenTelemetry SDK is not worth the client bundle here.
+
 ## Conventions
 
 **Everything is isomorphic by default.** Route loaders run on the server during

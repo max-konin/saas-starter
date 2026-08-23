@@ -9,5 +9,9 @@ export const deleteTenant = Effect.gen(function* () {
 
   const { tenant } = yield* AuthContext;
 
-  return yield* TenantMutations.deleteTenant(tenant.id);
-});
+  const deleted = yield* TenantMutations.deleteTenant(tenant.id);
+
+  yield* Effect.logInfo("tenant deleted");
+
+  return deleted;
+}).pipe(Effect.withSpan("tenants.deleteTenant"));

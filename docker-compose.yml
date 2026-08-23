@@ -1,0 +1,38 @@
+name: saas-starter-lab
+
+services:
+  # Traces, logs and metrics in one container: an OTLP collector wired to Tempo,
+  # Loki, Prometheus and a Grafana that already knows about all three. Nothing in
+  # the applications names it — they only know `OTEL_EXPORTER_OTLP_ENDPOINT`, so
+  # swapping this for a hosted vendor is an environment variable.
+  #
+  #   docker compose up -d otel
+  #   OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 bun run dev
+  #
+  # Then open http://localhost:3333, pick Explore → Tempo → Search.
+  otel:
+    image: grafana/otel-lgtm:0.11.13
+    ports:
+      # Grafana. Not 3000: that is the console's port in development.
+      - "3333:3000"
+      # OTLP over HTTP — what the exporter in `@repo/observability` speaks.
+      - "4318:4318"
+      # OTLP over gRPC, for anything else you point at this collector.
+      - "4317:4317"
+    environment:
+      # keeps the dashboards usable without an account
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+    volumes:
+      # telemetry survives a restart of the container; delete the volume to
+      # start from an empty collector
+      - otel-data:/data
+      # dashboards as code — see docker/grafana/provisioning/saas-starter.yaml.
+      # The image ships its own RED Metrics and JVM dashboards; ours is added
+      # beside them, not instead of them.
+      - ./docker/grafana/provisioning/saas-starter.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/saas-starter.yaml:ro
+      - ./docker/grafana/dashboards:/etc/grafana/saas-starter-dashboards:ro
+
+volumes:
+  otel-data:

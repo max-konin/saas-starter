@@ -1,0 +1,13 @@
+# Dashboards live in the repository, not in Grafana's database: the container is
+# disposable, and a dashboard that only exists in someone's browser is not part
+# of the template. Edits made in the UI can be exported back into
+# `docker/grafana/dashboards/` with Share → Export.
+apiVersion: 1
+
+providers:
+  - name: saas-starter
+    type: file
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/saas-starter-dashboards
+      foldersFromFilesStructure: false

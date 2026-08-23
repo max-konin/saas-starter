@@ -10,40 +10,51 @@ import * as TenantMutations from "../models/mutations.ts";
 /**
  * A tenant and its first owner are one fact: a tenant without an owner cannot
  * be administered by anyone, so the two inserts commit together or not at all.
+ *
+ * `Effect.fn` names the span this use-case runs in. Every query it issues and
+ * every line it logs hangs underneath that name, on the same trace as the
+ * console click that started it.
  */
-export const createTenant = (input: CreateTenantInput) =>
-  Effect.gen(function* () {
-    const identity = yield* Identity;
+export const createTenant = Effect.fn("tenants.createTenant")(function* (input: CreateTenantInput) {
+  const identity = yield* Identity;
 
-    if (!TenantsPolicy.canCreate(identity)) {
-      return yield* new NotPermitted();
-    }
+  yield* Effect.annotateCurrentSpan({ "tenant.slug": input.slug });
 
-    const db = yield* Db;
+  if (!TenantsPolicy.canCreate(identity)) {
+    yield* Effect.logInfo("tenant creation refused by policy");
 
-    const inserted = db.withTransaction(
-      Effect.gen(function* () {
-        const tenant = yield* TenantMutations.insertTenant(input);
+    return yield* new NotPermitted();
+  }
 
-        yield* TenantMutations.addMember({
-          tenantId: tenant.id,
-          userId: identity.userId,
-          role: "owner",
-        });
+  const db = yield* Db;
 
-        return tenant;
-      }),
-    );
+  const inserted = db.withTransaction(
+    Effect.gen(function* () {
+      const tenant = yield* TenantMutations.insertTenant(input);
 
-    return yield* Effect.catchTag(inserted, "DbError", (error) =>
-      Effect.fail(
-        isUniqueViolation(error)
-          ? new TenantSlugTaken()
-          : // the membership references the caller: an unknown user id means
-            // the identity itself is not a valid actor
-            isForeignKeyViolation(error)
-            ? new NotPermitted()
-            : error,
-      ),
-    );
-  });
+      yield* TenantMutations.addMember({
+        tenantId: tenant.id,
+        userId: identity.userId,
+        role: "owner",
+      });
+
+      return tenant;
+    }),
+  );
+
+  const tenant = yield* Effect.catchTag(inserted, "DbError", (error) =>
+    Effect.fail(
+      isUniqueViolation(error)
+        ? new TenantSlugTaken()
+        : // the membership references the caller: an unknown user id means
+          // the identity itself is not a valid actor
+          isForeignKeyViolation(error)
+          ? new NotPermitted()
+          : error,
+    ),
+  );
+
+  yield* Effect.logInfo("tenant created", { tenantId: tenant.id });
+
+  return tenant;
+});

@@ -15,4 +15,4 @@ export const listTenantMembers = Effect.gen(function* () {
   const { tenant } = yield* AuthContext;
 
   return yield* listMembers(tenant.id);
-});
+}).pipe(Effect.withSpan("tenants.listMembers"));

@@ -9,7 +9,7 @@
     },
     "lint": {},
     "test": {
-      "env": ["DATABASE_URL"]
+      "env": ["DATABASE_URL", "LOG_FORMAT", "LOG_LEVEL", "LOG_SQL_PARAMS"]
     },
     "test:e2e": {
       "cache": false
@@ -19,7 +19,8 @@
     },
     "dev": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "env": ["OTEL_EXPORTER_OTLP_ENDPOINT", "LOG_FORMAT", "LOG_LEVEL", "LOG_SQL_PARAMS"]
     },
     "build-storybook": {
       "outputs": ["storybook-static/**"]
