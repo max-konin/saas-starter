@@ -1,0 +1,32 @@
+import { DateTime, Option } from "effect";
+import type { Membership } from "../modules/tenants/models/Membership.ts";
+import type { Tenant } from "../modules/tenants/models/Tenant.ts";
+import type { User } from "../modules/users/models/User.ts";
+
+const createdAt = DateTime.toDateUtc(Option.getOrThrow(DateTime.make("2026-01-01T00:00:00Z")));
+
+// Rails-style fixtures: a fixed dataset inserted wholesale before every test.
+// Ids start at 901 so rows inserted by tests (identity restarts at 1) never collide.
+export const fixtures = {
+  users: {
+    alice: { id: 901, email: "alice@test.dev", name: "Alice", createdAt },
+    bob: { id: 902, email: "bob@test.dev", name: "Bob", createdAt },
+    carol: { id: 903, email: "carol@test.dev", name: "Carol", createdAt },
+    dave: { id: 904, email: "dave@test.dev", name: "Dave", createdAt },
+    eve: { id: 905, email: "eve@test.dev", name: "Eve", createdAt },
+  },
+  tenants: {
+    acme: { id: 901, name: "Acme Inc", slug: "acme", createdAt },
+    globex: { id: 902, name: "Globex", slug: "globex", createdAt },
+  },
+  memberships: {
+    aliceOwnsAcme: { id: 901, tenantId: 901, userId: 901, role: "owner", createdAt },
+    bobAdminAtAcme: { id: 902, tenantId: 901, userId: 902, role: "admin", createdAt },
+    carolMemberAtAcme: { id: 903, tenantId: 901, userId: 903, role: "member", createdAt },
+    eveOwnsGlobex: { id: 904, tenantId: 902, userId: 905, role: "owner", createdAt },
+  },
+} as const satisfies {
+  users: Record<string, User>;
+  tenants: Record<string, Tenant>;
+  memberships: Record<string, Membership>;
+};

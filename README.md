@@ -16,11 +16,10 @@ This Turborepo includes the following packages/apps:
 
 ### Apps and Packages
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+- `@repo/api`: backend app — [Effect](https://effect.website/) on Bun (scaffold, Effect not installed yet)
+- `@repo/web`: frontend app — [TanStack Start](https://tanstack.com/start) (scaffold, TanStack not installed yet)
+- `@repo/ui`: a stub React component library shared by frontend apps
+- `@repo/typescript-config`: shared `tsconfig.json` presets (`base`, `node`, `react-app`, `react-library`)
 
 Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
 
@@ -29,8 +28,8 @@ Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
 This Turborepo has some additional tools already setup for you:
 
 - [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
+- [Oxlint](https://oxc.rs/docs/guide/usage/linter) for code linting (configured in `.oxlintrc.json`)
+- [Oxfmt](https://oxc.rs/docs/guide/usage/formatter) for code formatting
 
 ### Build
 
