@@ -1,8 +1,10 @@
+import { AuthContext } from "@repo/contracts/auth/AuthContext";
+import type { AddMemberInput } from "@repo/contracts/tenants/inputs";
+import { TenantsPolicy } from "@repo/policies/tenants/policies";
 import { Effect } from "effect";
-import { AuthContext, authorize } from "../../../shared/auth/AuthContext.ts";
-import type { AddMemberInput } from "../models/Membership.ts";
+import { authorize } from "../../../shared/auth/authorize.ts";
+import { MembershipConflict } from "../errors.ts";
 import * as TenantMutations from "../models/mutations.ts";
-import { TenantsPolicy } from "../policies.ts";
 
 export const addMember = (input: AddMemberInput) =>
   Effect.gen(function* () {
@@ -12,5 +14,9 @@ export const addMember = (input: AddMemberInput) =>
 
     const { tenant } = yield* AuthContext;
 
-    return yield* TenantMutations.addMember({ tenantId: tenant.id, userId: input.userId, role });
+    return yield* TenantMutations.addMember({
+      tenantId: tenant.id,
+      userId: input.userId,
+      role,
+    }).pipe(Effect.catchTag("DbError", () => new MembershipConflict()));
   });

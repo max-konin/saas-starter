@@ -1,12 +1,16 @@
-import { Schema } from "effect";
+import type { Tenant } from "@repo/contracts/tenants/models";
 import type { tenants } from "./schema.ts";
 
-export type Tenant = typeof tenants.$inferSelect;
+export type TenantRow = typeof tenants.$inferSelect;
 export type NewTenant = typeof tenants.$inferInsert;
 
-export const CreateTenantInput = Schema.Struct({
-  name: Schema.NonEmptyString,
-  slug: Schema.NonEmptyString,
+/**
+ * Storage row to wire model. The mapping is explicit so a column can be added,
+ * renamed or kept internal without any of it reaching a consumer.
+ */
+export const toTenant = (row: TenantRow): Tenant => ({
+  id: row.id,
+  name: row.name,
+  slug: row.slug,
+  createdAt: row.createdAt,
 });
-
-export type CreateTenantInput = typeof CreateTenantInput.Type;

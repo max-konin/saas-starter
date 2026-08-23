@@ -1,5 +1,5 @@
 import { bigint, pgEnum, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
-import { roles } from "../../../shared/auth/roles.ts";
+import { roles } from "@repo/policies/roles";
 import { users } from "../../users/models/schema.ts";
 
 export const tenants = pgTable("tenants", {

@@ -21,5 +21,13 @@
         "react/react-in-jsx-scope": "off"
       }
     }
-  ]
+  ],
+  "rules": {
+    "no-underscore-dangle": [
+      "warn",
+      {
+        "allow": ["_tag", "_op"]
+      }
+    ]
+  }
 }

@@ -1,15 +1,9 @@
 import { afterAll, assert, describe, it } from "@effect/vitest";
-import { Effect, Layer } from "effect";
-import { HttpRouter } from "effect/unstable/http";
-import { AppRoutes } from "./app.ts";
-import { MembershipLookupLive } from "./modules/tenants/membership-lookup.ts";
-import { DbLive } from "./shared/db/Db.ts";
+import { Effect } from "effect";
+import { makeWebHandler } from "./test/http.ts";
 
 describe("app assembly", () => {
-  const { handler, dispose } = HttpRouter.toWebHandler(
-    Layer.mergeAll(AppRoutes, MembershipLookupLive).pipe(Layer.provideMerge(DbLive)),
-    { disableLogger: true },
-  );
+  const { handler, dispose } = makeWebHandler();
 
   afterAll(() => dispose());
 

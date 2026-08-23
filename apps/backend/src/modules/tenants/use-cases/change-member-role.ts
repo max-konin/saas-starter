@@ -1,12 +1,13 @@
+import { AuthContext } from "@repo/contracts/auth/AuthContext";
+import type { Role } from "@repo/policies/roles";
+import { TenantsPolicy } from "@repo/policies/tenants/policies";
 import { Effect, Option } from "effect";
-import { AuthContext, authorize, Forbidden } from "../../../shared/auth/AuthContext.ts";
-import { NotFound } from "../../../shared/http/errors.ts";
-import type { MembershipRole } from "../models/Membership.ts";
+import { authorize } from "../../../shared/auth/authorize.ts";
+import { MembershipNotFound, TenantMustKeepAnOwner } from "../errors.ts";
 import * as TenantMutations from "../models/mutations.ts";
 import { countOwners, findMembership } from "../models/queries.ts";
-import { TenantsPolicy } from "../policies.ts";
 
-export const changeMemberRole = (targetUserId: number, role: MembershipRole) =>
+export const changeMemberRole = (targetUserId: number, role: Role) =>
   Effect.gen(function* () {
     yield* authorize(TenantsPolicy.canChangeRole);
 
@@ -14,22 +15,19 @@ export const changeMemberRole = (targetUserId: number, role: MembershipRole) =>
     const target = yield* findMembership(tenant.id, targetUserId);
 
     if (Option.isNone(target)) {
-      return yield* new NotFound();
+      return yield* new MembershipNotFound();
     }
 
-    // the last owner cannot be demoted, or the tenant would be orphaned
-    if (target.value.role === "owner" && role !== "owner") {
-      const owners = yield* countOwners(tenant.id);
+    const owners = yield* countOwners(tenant.id);
 
-      if (owners <= 1) {
-        return yield* new Forbidden();
-      }
+    if (!TenantsPolicy.keepsAnOwnerAfterRoleChange(target.value.role, role, owners)) {
+      return yield* new TenantMustKeepAnOwner();
     }
 
     const updated = yield* TenantMutations.updateMemberRole(tenant.id, targetUserId, role);
 
     if (Option.isNone(updated)) {
-      return yield* new NotFound();
+      return yield* new MembershipNotFound();
     }
 
     return updated.value;

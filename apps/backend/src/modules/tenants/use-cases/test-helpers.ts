@@ -1,8 +1,7 @@
+import { AuthContext, type AuthContextData } from "@repo/contracts/auth/AuthContext";
 import { Layer } from "effect";
-import { AuthContext } from "../../../shared/auth/AuthContext.ts";
-import type { Membership } from "../models/Membership.ts";
 
-export const asMember = (membership: Membership) =>
+export const asMember = (membership: AuthContextData["membership"]) =>
   Layer.succeed(AuthContext, {
     user: { id: membership.userId },
     tenant: { id: membership.tenantId },

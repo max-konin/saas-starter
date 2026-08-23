@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { Forbidden } from "../../../shared/auth/AuthContext.ts";
+import { NotPermitted } from "../../../shared/auth/errors.ts";
 import { DbLive } from "../../../shared/db/Db.ts";
 import { useDatabase } from "../../../test/db.ts";
 import { fixtures } from "../../../test/fixtures.ts";
@@ -29,7 +29,7 @@ describe("delete-tenant use-case", () => {
         Effect.provide(deleteTenant, asMember(memberships.bobAdminAtAcme)),
       );
 
-      assert.instanceOf(error, Forbidden);
+      assert.instanceOf(error, NotPermitted);
 
       const rows = yield* listTenants;
 

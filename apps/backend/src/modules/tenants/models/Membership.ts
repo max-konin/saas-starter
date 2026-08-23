@@ -1,18 +1,13 @@
-import { Schema } from "effect";
-import { roles } from "../../../shared/auth/roles.ts";
-import type { memberships, membershipRole } from "./schema.ts";
+import type { Membership } from "@repo/contracts/tenants/models";
+import type { memberships } from "./schema.ts";
 
-export type Membership = typeof memberships.$inferSelect;
+export type MembershipRow = typeof memberships.$inferSelect;
 export type NewMembership = typeof memberships.$inferInsert;
-export type MembershipRole = (typeof membershipRole.enumValues)[number];
 
-export const AddMemberInput = Schema.Struct({
-  userId: Schema.Int,
-  role: Schema.optional(Schema.Literals(roles)),
-});
-
-export type AddMemberInput = typeof AddMemberInput.Type;
-
-export const UpdateMemberRoleInput = Schema.Struct({
-  role: Schema.Literals(roles),
+/** The surrogate `id` stays internal: consumers address a membership by pair. */
+export const toMembership = (row: MembershipRow): Membership => ({
+  tenantId: row.tenantId,
+  userId: row.userId,
+  role: row.role,
+  createdAt: row.createdAt,
 });

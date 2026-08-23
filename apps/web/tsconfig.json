@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@repo/typescript-config/react-app.json",
+  "include": ["src", "vite.config.ts", ".storybook"],
+  "exclude": ["node_modules", "dist", ".output", ".nitro", ".tanstack"],
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    // workspace packages are consumed as source and use explicit .ts specifiers
+    "allowImportingTsExtensions": true,
+    "types": ["vite/client", "node"]
+  }
+}

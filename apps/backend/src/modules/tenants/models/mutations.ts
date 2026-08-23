@@ -1,22 +1,23 @@
 import { and, eq } from "drizzle-orm";
 import { Effect, Option } from "effect";
 import { Db } from "../../../shared/db/Db.ts";
-import type { Membership, MembershipRole, NewMembership } from "./Membership.ts";
+import type { Role } from "@repo/policies/roles";
+import { toMembership, type MembershipRow, type NewMembership } from "./Membership.ts";
 import { memberships, tenants } from "./schema.ts";
-import type { NewTenant, Tenant } from "./Tenant.ts";
+import { toTenant, type NewTenant, type TenantRow } from "./Tenant.ts";
 
 export const insertTenant = (input: NewTenant) =>
   Effect.gen(function* () {
     const db = yield* Db;
     const rows = yield* db.use((client) => client.insert(tenants).values(input).returning());
 
-    const tenant: Tenant | undefined = rows[0];
+    const row: TenantRow | undefined = rows[0];
 
-    if (tenant === undefined) {
+    if (row === undefined) {
       return yield* Effect.die("insert returned no rows");
     }
 
-    return tenant;
+    return toTenant(row);
   });
 
 export const deleteTenant = (tenantId: number) =>
@@ -37,7 +38,7 @@ export const removeMember = (tenantId: number, userId: number) =>
     );
   }).pipe(Effect.asVoid);
 
-export const updateMemberRole = (tenantId: number, userId: number, role: MembershipRole) =>
+export const updateMemberRole = (tenantId: number, userId: number, role: Role) =>
   Effect.gen(function* () {
     const db = yield* Db;
 
@@ -49,7 +50,7 @@ export const updateMemberRole = (tenantId: number, userId: number, role: Members
         .returning(),
     );
 
-    return Option.fromNullishOr(rows[0]);
+    return Option.fromNullishOr(rows[0]).pipe(Option.map(toMembership));
   });
 
 export const addMember = (input: NewMembership) =>
@@ -57,11 +58,11 @@ export const addMember = (input: NewMembership) =>
     const db = yield* Db;
     const rows = yield* db.use((client) => client.insert(memberships).values(input).returning());
 
-    const membership: Membership | undefined = rows[0];
+    const row: MembershipRow | undefined = rows[0];
 
-    if (membership === undefined) {
+    if (row === undefined) {
       return yield* Effect.die("insert returned no rows");
     }
 
-    return membership;
+    return toMembership(row);
   });

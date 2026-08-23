@@ -1,5 +1,5 @@
 import { Effect, Layer } from "effect";
-import { MembershipLookup } from "../../shared/auth/auth-context-middleware.ts";
+import { MembershipLookup } from "../../shared/auth/auth-middleware.ts";
 import { Db } from "../../shared/db/Db.ts";
 import { findMembership } from "./models/queries.ts";
 

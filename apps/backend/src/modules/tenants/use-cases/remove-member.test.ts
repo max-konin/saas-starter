@@ -1,8 +1,8 @@
 import { assert, describe, it } from "@effect/vitest";
 import { Effect, Option } from "effect";
-import { Forbidden } from "../../../shared/auth/AuthContext.ts";
+import { NotPermitted } from "../../../shared/auth/errors.ts";
+import { MembershipNotFound, TenantMustKeepAnOwner } from "../errors.ts";
 import { DbLive } from "../../../shared/db/Db.ts";
-import { NotFound } from "../../../shared/http/errors.ts";
 import { useDatabase } from "../../../test/db.ts";
 import { fixtures } from "../../../test/fixtures.ts";
 import { findMembership } from "../models/queries.ts";
@@ -30,7 +30,7 @@ describe("remove-member use-case", () => {
         Effect.provide(removeMember(users.bob.id), asMember(memberships.carolMemberAtAcme)),
       );
 
-      assert.instanceOf(error, Forbidden);
+      assert.instanceOf(error, NotPermitted);
 
       const still = yield* findMembership(tenants.acme.id, users.bob.id);
 
@@ -54,7 +54,7 @@ describe("remove-member use-case", () => {
         Effect.provide(removeMember(users.alice.id), asMember(memberships.bobAdminAtAcme)),
       );
 
-      assert.instanceOf(error, Forbidden);
+      assert.instanceOf(error, NotPermitted);
     }).pipe(Effect.provide(DbLive)),
   );
 
@@ -64,17 +64,17 @@ describe("remove-member use-case", () => {
         Effect.provide(removeMember(users.alice.id), asMember(memberships.aliceOwnsAcme)),
       );
 
-      assert.instanceOf(error, Forbidden);
+      assert.instanceOf(error, TenantMustKeepAnOwner);
     }).pipe(Effect.provide(DbLive)),
   );
 
-  it.effect("removing a non-member responds with NotFound", () =>
+  it.effect("removing a non-member is rejected", () =>
     Effect.gen(function* () {
       const error = yield* Effect.flip(
         Effect.provide(removeMember(users.dave.id), asMember(memberships.bobAdminAtAcme)),
       );
 
-      assert.instanceOf(error, NotFound);
+      assert.instanceOf(error, MembershipNotFound);
     }).pipe(Effect.provide(DbLive)),
   );
 });

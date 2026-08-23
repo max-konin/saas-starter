@@ -1,0 +1,22 @@
+{
+  "name": "@repo/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "lint": "oxlint --max-warnings 0"
+  },
+  "dependencies": {
+    "@repo/policies": "*",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "*",
+    "oxlint": "catalog:",
+    "typescript": "catalog:"
+  }
+}

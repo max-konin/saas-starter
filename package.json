@@ -7,12 +7,14 @@
       "packages/*"
     ],
     "catalog": {
+      "@effect/platform-bun": "^4.0.0-rc.111",
       "@effect/vitest": "4.0.0-rc.111",
       "@types/node": "^22.15.3",
       "@types/react": "19.2.2",
       "@types/react-dom": "19.2.2",
       "drizzle-kit": "^0.31.10",
       "drizzle-orm": "^0.45.2",
+      "effect": "^4.0.0-rc.111",
       "oxlint": "^1.79.0",
       "react": "^19.2.0",
       "react-dom": "^19.2.0",
@@ -27,6 +29,7 @@
     "test": "turbo run test",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
+    "storybook": "turbo run storybook",
     "check-types": "turbo run check-types"
   },
   "devDependencies": {

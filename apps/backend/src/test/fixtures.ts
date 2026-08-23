@@ -1,7 +1,7 @@
 import { DateTime, Option } from "effect";
-import type { Membership } from "../modules/tenants/models/Membership.ts";
-import type { Tenant } from "../modules/tenants/models/Tenant.ts";
-import type { User } from "../modules/users/models/User.ts";
+import type { MembershipRow } from "../modules/tenants/models/Membership.ts";
+import type { TenantRow } from "../modules/tenants/models/Tenant.ts";
+import type { UserRow } from "../modules/users/models/User.ts";
 
 const createdAt = DateTime.toDateUtc(Option.getOrThrow(DateTime.make("2026-01-01T00:00:00Z")));
 
@@ -26,7 +26,7 @@ export const fixtures = {
     eveOwnsGlobex: { id: 904, tenantId: 902, userId: 905, role: "owner", createdAt },
   },
 } as const satisfies {
-  users: Record<string, User>;
-  tenants: Record<string, Tenant>;
-  memberships: Record<string, Membership>;
+  users: Record<string, UserRow>;
+  tenants: Record<string, TenantRow>;
+  memberships: Record<string, MembershipRow>;
 };

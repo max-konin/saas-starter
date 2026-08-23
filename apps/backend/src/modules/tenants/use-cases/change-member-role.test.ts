@@ -1,8 +1,8 @@
 import { assert, describe, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { Forbidden } from "../../../shared/auth/AuthContext.ts";
+import { NotPermitted } from "../../../shared/auth/errors.ts";
+import { MembershipNotFound, TenantMustKeepAnOwner } from "../errors.ts";
 import { DbLive } from "../../../shared/db/Db.ts";
-import { NotFound } from "../../../shared/http/errors.ts";
 import { useDatabase } from "../../../test/db.ts";
 import { fixtures } from "../../../test/fixtures.ts";
 import { addMember } from "../models/mutations.ts";
@@ -34,11 +34,11 @@ describe("change-member-role use-case", () => {
         ),
       );
 
-      assert.instanceOf(error, Forbidden);
+      assert.instanceOf(error, NotPermitted);
     }).pipe(Effect.provide(DbLive)),
   );
 
-  it.effect("changing a role of a non-member responds with NotFound", () =>
+  it.effect("changing a role of a non-member is rejected", () =>
     Effect.gen(function* () {
       const error = yield* Effect.flip(
         Effect.provide(
@@ -47,7 +47,7 @@ describe("change-member-role use-case", () => {
         ),
       );
 
-      assert.instanceOf(error, NotFound);
+      assert.instanceOf(error, MembershipNotFound);
     }).pipe(Effect.provide(DbLive)),
   );
 
@@ -60,7 +60,7 @@ describe("change-member-role use-case", () => {
         ),
       );
 
-      assert.instanceOf(error, Forbidden);
+      assert.instanceOf(error, TenantMustKeepAnOwner);
     }).pipe(Effect.provide(DbLive)),
   );
 
