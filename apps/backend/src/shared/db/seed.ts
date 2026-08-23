@@ -1,0 +1,42 @@
+import { sql } from "drizzle-orm";
+import { Effect } from "effect";
+import { memberships, tenants } from "../../modules/tenants/models/schema.ts";
+import { users } from "../../modules/users/models/schema.ts";
+import { Db } from "./Db.ts";
+import { fixtures } from "./fixtures.ts";
+
+/**
+ * Replaces the contents of the three tables with the fixture set. Used by the
+ * test harness before every test and by `bun run db:seed` for development, so
+ * what you click through locally is what the tests assert against.
+ *
+ * Destructive by design: it truncates first, and identity sequences restart.
+ */
+export const seedDatabase = Effect.gen(function* () {
+  const db = yield* Db;
+
+  yield* db
+    .use((client) =>
+      client.execute(sql`TRUNCATE TABLE memberships, tenants, users RESTART IDENTITY CASCADE`),
+    )
+    .pipe(Effect.asVoid);
+
+  yield* db
+    .use((client) =>
+      client.insert(users).overridingSystemValue().values(Object.values(fixtures.users)),
+    )
+    .pipe(Effect.asVoid);
+  yield* db
+    .use((client) =>
+      client.insert(tenants).overridingSystemValue().values(Object.values(fixtures.tenants)),
+    )
+    .pipe(Effect.asVoid);
+  yield* db
+    .use((client) =>
+      client
+        .insert(memberships)
+        .overridingSystemValue()
+        .values(Object.values(fixtures.memberships)),
+    )
+    .pipe(Effect.asVoid);
+});

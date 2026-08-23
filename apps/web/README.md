@@ -1,8 +1,7 @@
 # @repo/web
 
-TanStack Start console. This is the base application shell — routing, SSR,
-the server boundary and the deployment target are wired up; feature pages are
-not written yet.
+TanStack Start front end for the SaaS starter: browse tenants and manage their
+members.
 
 ## Commands
 
@@ -16,8 +15,34 @@ bun run check-types
 bun run lint
 ```
 
+End-to-end tests live in `apps/e2e` — they start this app and the API
+themselves. `HydrationMarker` in the root route exists for them: it sets
+`<body data-hydrated="true">` once React has attached its handlers, which is
+the only way to tell a server-rendered page apart from an interactive one.
+
 `/api/health` answers with the runtime info and is safe to point a load
 balancer at.
+
+The API must be running (`bun run dev` in `apps/backend`) and seeded
+(`bun run db:seed`). Point the app at it with `API_URL`; it defaults to
+`http://localhost:3001`.
+
+## Authentication
+
+There is none yet. `src/shared/auth/personas.ts` lists the seeded fixture users
+and the switcher in the header writes the chosen one to a `demo_user_id` cookie;
+`client.server.ts` sends that id as `x-user-id`, which the API's header stub
+accepts. Switching persona is how the authorization rules get exercised.
+
+Which tenant a request acts within comes from the route: the API scopes its
+member endpoints to the caller's tenant rather than to a path segment, so
+`/tenants/$tenantId` sends that id as `x-tenant-id`. Opening a tenant you do not
+belong to gets a 403 from the API, which the page reports as such.
+
+The console evaluates the predicates from `@repo/policies` to decide which
+controls to offer — the role select, the remove button, the add form all follow
+the same rules the API enforces. It gets the viewer's role by finding itself in
+the member list it already loaded, which is why there is no `/me` endpoint yet.
 
 ## Layout
 
@@ -25,26 +50,48 @@ balancer at.
 src/
   start.ts                      global Start config: default SSR mode, request middleware
   router.tsx                    router factory + Register declaration (types come from here)
-  routes/
+  routes/                       routing only: path, SSR mode, loader wiring, component
     __root.tsx                  the whole <html> document — full-document SSR
-    index.tsx                   placeholder home route
+    index.tsx
+    tenants/$tenantId.tsx
     api/health.ts               server route (raw HTTP contract)
-  shared/
-    auth/session.server.ts      server-only session stub (cookie based)
-    backend/client.server.ts    Effect API client, built per request
-    backend/run.server.ts       runs a program and maps contract errors
-    auth/auth-middleware.ts     server-function middleware providing context.session
-    system/runtime.server.ts    server-only module
-    system/functions.ts         createServerFn RPC boundary
-  components/                   shared components, each with its stories file
+  pages/                        one flat folder per page
+    tenants-page/
+      TenantsPage.tsx
+      loader.ts
+      ui/TenantsTable.tsx
+    tenant-members-page/
+      MembersPage.tsx
+      loader.ts
+      ui/MembersTable.tsx
+      ui/MemberRow.tsx
+      ui/AddMemberForm.tsx
+  modules/tenants/functions.ts  server functions for the tenants context
+  components/                   genuinely shared components
   components/ui/                Chakra CLI snippets — generated, then owned
   theme/system.ts               design tokens — the palette and type scale
+  shared/                       identity, API client, validator
 .storybook/                     Storybook config, with its own vite config
 ```
 
 Routes are file-based: adding `src/routes/thing.tsx` regenerates
 `src/routeTree.gen.ts` and makes `/thing` type-safe everywhere (`Link`,
 `useNavigate`, `useSearch`). The generated file is committed.
+
+**A route file holds routing decisions and nothing else** — the path, the SSR
+mode, the loader wiring, which component renders. The page itself lives in a
+flat folder under `pages/`, together with its loader and the components only it
+uses. Anything used by two pages moves out: shared UI to `components/`, server
+functions to the context they belong to under `modules/`.
+
+Because the route file imports the page, the page cannot import `Route` back
+from it. It reads the same route by id instead:
+
+```tsx
+const route = getRouteApi("/tenants/$tenantId");
+```
+
+which is the same object with the same types.
 
 ## UI
 

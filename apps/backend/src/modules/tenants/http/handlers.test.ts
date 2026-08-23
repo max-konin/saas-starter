@@ -3,7 +3,7 @@ import { Effect, Schema } from "effect";
 import { CreateTenantInput } from "@repo/contracts/tenants/inputs";
 import { DbLive } from "../../../shared/db/Db.ts";
 import { useDatabase } from "../../../test/db.ts";
-import { fixtures } from "../../../test/fixtures.ts";
+import { fixtures } from "../../../shared/db/fixtures.ts";
 import { makeWebHandler } from "../../../test/http.ts";
 import { listTenants } from "../models/queries.ts";
 

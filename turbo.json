@@ -13,6 +13,10 @@
     "test": {
       "dependsOn": ["^build"]
     },
+    "test:e2e": {
+      "cache": false,
+      "dependsOn": ["^build"]
+    },
     "check-types": {
       "dependsOn": ["^check-types"]
     },

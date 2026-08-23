@@ -16,9 +16,12 @@ This Turborepo includes the following packages/apps:
 
 ### Apps and Packages
 
-- `@repo/api`: backend app — [Effect](https://effect.website/) on Bun (scaffold, Effect not installed yet)
-- `@repo/web`: frontend app — [TanStack Start](https://tanstack.com/start) (scaffold, TanStack not installed yet)
-- `@repo/ui`: a stub React component library shared by frontend apps
+- `@repo/backend`: the API — [Effect](https://effect.website/) on Bun, Drizzle, Postgres
+- `@repo/web`: the console — [TanStack Start](https://tanstack.com/start) with Chakra UI
+- `@repo/e2e`: [Playwright](https://playwright.dev) tests driving both of them against a real database
+- `@repo/contracts`: the HTTP contract — the API implements it, the console derives its client from it
+- `@repo/policies`: authorization predicates, evaluated by both sides
+- `@repo/api-client`: typed client built from the contract
 - `@repo/typescript-config`: shared `tsconfig.json` presets (`base`, `node`, `react-app`, `react-library`)
 
 Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
@@ -30,6 +33,8 @@ This Turborepo has some additional tools already setup for you:
 - [TypeScript](https://www.typescriptlang.org/) for static type checking
 - [Oxlint](https://oxc.rs/docs/guide/usage/linter) for code linting (configured in `.oxlintrc.json`)
 - [Oxfmt](https://oxc.rs/docs/guide/usage/formatter) for code formatting
+- [Vitest](https://vitest.dev) for unit tests (`bun run test`) and
+  [Playwright](https://playwright.dev) for end-to-end tests (`bun run test:e2e`)
 
 ### Build
 

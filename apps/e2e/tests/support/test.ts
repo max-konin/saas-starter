@@ -1,0 +1,59 @@
+import { test as base, type Page } from "@playwright/test";
+import { seedDatabase } from "./database.ts";
+import { webPort } from "./environment.ts";
+
+/**
+ * The seeded cast, as the tests refer to it. These are the fixtures the API
+ * loads (`bun run db:seed` in apps/backend) — if they change there, they change
+ * here, and the assertions that name them fail loudly.
+ */
+export const people = {
+  alice: { id: 901, name: "Alice", email: "alice@test.dev" },
+  bob: { id: 902, name: "Bob", email: "bob@test.dev" },
+  carol: { id: 903, name: "Carol", email: "carol@test.dev" },
+  dave: { id: 904, name: "Dave", email: "dave@test.dev" },
+  eve: { id: 905, name: "Eve", email: "eve@test.dev" },
+} as const;
+
+export const tenants = {
+  acme: { id: 901, name: "Acme Inc", path: "/tenants/901" },
+  globex: { id: 902, name: "Globex", path: "/tenants/902" },
+} as const;
+
+type PersonName = keyof typeof people;
+
+export const test = base.extend<{
+  /** Acts as one of the seeded users, the way the persona switcher would. */
+  actAs: (person: PersonName) => Promise<void>;
+}>({
+  actAs: async ({ context }, use) => {
+    await use(async (person) => {
+      await context.addCookies([
+        {
+          name: "demo_user_id",
+          value: String(people[person].id),
+          url: `http://localhost:${webPort}`,
+        },
+      ]);
+    });
+  },
+});
+
+// Every test drives the real API, so every test starts from the fixtures.
+test.beforeEach(async () => {
+  await seedDatabase();
+});
+
+/**
+ * Opens a page and waits until it is interactive.
+ *
+ * The console is server-rendered: its markup is on screen — and clickable —
+ * before React has attached a single handler. Acting on it any earlier means
+ * silently doing nothing, so every test navigates through here.
+ */
+export const visit = async (page: Page, path: string) => {
+  await page.goto(path);
+  await page.locator("body[data-hydrated='true']").waitFor();
+};
+
+export { expect } from "@playwright/test";

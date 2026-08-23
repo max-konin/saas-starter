@@ -1,11 +1,12 @@
 import { DateTime, Option } from "effect";
-import type { MembershipRow } from "../modules/tenants/models/Membership.ts";
-import type { TenantRow } from "../modules/tenants/models/Tenant.ts";
-import type { UserRow } from "../modules/users/models/User.ts";
+import type { MembershipRow } from "../../modules/tenants/models/Membership.ts";
+import type { TenantRow } from "../../modules/tenants/models/Tenant.ts";
+import type { UserRow } from "../../modules/users/models/User.ts";
 
 const createdAt = DateTime.toDateUtc(Option.getOrThrow(DateTime.make("2026-01-01T00:00:00Z")));
 
-// Rails-style fixtures: a fixed dataset inserted wholesale before every test.
+// Rails-style fixtures: one fixed dataset, used by the tests and by `db:seed`,
+// so what you click through in development is what the tests assert against.
 // Ids start at 901 so rows inserted by tests (identity restarts at 1) never collide.
 export const fixtures = {
   users: {

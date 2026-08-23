@@ -2,7 +2,7 @@ import { assert, describe, it } from "@effect/vitest";
 import { Effect, Option } from "effect";
 import { DbError, DbLive } from "../../../shared/db/Db.ts";
 import { useDatabase } from "../../../test/db.ts";
-import { fixtures } from "../../../test/fixtures.ts";
+import { fixtures } from "../../../shared/db/fixtures.ts";
 import {
   addMember,
   deleteTenant,

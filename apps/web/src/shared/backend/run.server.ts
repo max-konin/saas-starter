@@ -40,9 +40,10 @@ const toRouterError = (error: { readonly _tag: string }) => {
  */
 export const runBackend = async <A, E extends { readonly _tag: string }>(
   effect: Effect.Effect<A, E, ApiClient>,
+  tenantId?: number,
 ): Promise<A> => {
   const result = await Effect.runPromise(
-    Effect.result(effect.pipe(Effect.provide(backendLayer()))),
+    Effect.result(effect.pipe(Effect.provide(backendLayer(tenantId)))),
   );
 
   if (result._tag === "Failure") {

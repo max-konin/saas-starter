@@ -4,15 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun --watch src/index.ts",
-    "test": "bun --bun vitest run",
+    "check-types": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
+    "db:reset": "bun src/db-reset.ts",
+    "db:seed": "bun src/db-seed.ts",
     "db:studio": "drizzle-kit studio",
-    "check-types": "tsc --noEmit",
+    "dev": "bun --watch src/index.ts",
     "lint": "oxlint --max-warnings 0",
-    "prepare": "effect-tsgo patch --typescript --oxlint"
+    "prepare": "effect-tsgo patch --typescript --oxlint",
+    "test": "bun --bun vitest run"
   },
   "dependencies": {
     "@effect/platform-bun": "catalog:",

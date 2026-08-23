@@ -4,7 +4,7 @@ import { NotPermitted } from "../../../shared/auth/errors.ts";
 import { MembershipNotFound, TenantMustKeepAnOwner } from "../errors.ts";
 import { DbLive } from "../../../shared/db/Db.ts";
 import { useDatabase } from "../../../test/db.ts";
-import { fixtures } from "../../../test/fixtures.ts";
+import { fixtures } from "../../../shared/db/fixtures.ts";
 import { findMembership } from "../models/queries.ts";
 import { removeMember } from "./remove-member.ts";
 import { asMember } from "./test-helpers.ts";

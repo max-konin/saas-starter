@@ -1,11 +1,14 @@
 import { Box, Container, Flex, HStack, Text } from "@chakra-ui/react";
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
+import { HydrationMarker } from "../components/HydrationMarker";
 import { NavLink } from "../components/NavLink";
+import { PersonaSwitcher } from "../components/PersonaSwitcher";
 import { RouteError } from "../components/RouteError";
 import { RouteNotFound } from "../components/RouteNotFound";
 import { ColorModeButton } from "../components/ui/color-mode";
 import { Provider } from "../components/ui/provider";
+import { getServerInfo } from "../shared/system/functions";
 
 const RouterDevtools = import.meta.env.DEV
   ? lazy(() =>
@@ -26,6 +29,9 @@ export const Route = createRootRoute({
       { name: "description", content: "Tenant administration for the SaaS starter." },
     ],
   }),
+  // The shell needs the acting identity, and the footer reports the runtime.
+  loader: () => getServerInfo(),
+  staleTime: 30_000,
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: RootComponent,
@@ -38,6 +44,8 @@ export const Route = createRootRoute({
  * emits the client bundle and the streamed loader data.
  */
 function RootComponent() {
+  const { identity, environment, renderedAt } = Route.useLoaderData();
+
   return (
     // the colour-mode script writes a class onto <html> before hydration
     <html lang="en" suppressHydrationWarning>
@@ -56,10 +64,11 @@ function RootComponent() {
                       {appName}
                     </Text>
                   </HStack>
-                  <HStack gap="1">
+                  <HStack gap="2">
                     <NavLink to="/" activeOptions={{ exact: true }}>
-                      Home
+                      Tenants
                     </NavLink>
+                    <PersonaSwitcher userId={identity.userId} />
                     <ColorModeButton />
                   </HStack>
                 </Flex>
@@ -72,13 +81,16 @@ function RootComponent() {
 
             <Box borderTopWidth="1px" borderColor="border">
               <Container maxW="4xl" py="4">
-                <Text fontSize="sm" color="fg.muted">
-                  TanStack Start · file-based routes · full-document SSR
+                <Text fontSize="xs" color="fg.muted" fontFamily="mono">
+                  {environment} · acting as {identity.label} (id {identity.userId}) · rendered{" "}
+                  <time dateTime={renderedAt}>{renderedAt}</time>
                 </Text>
               </Container>
             </Box>
           </Flex>
         </Provider>
+
+        <HydrationMarker />
 
         {RouterDevtools ? (
           <Suspense fallback={null}>
