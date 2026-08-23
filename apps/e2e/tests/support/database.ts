@@ -16,6 +16,3 @@ const runBackendScript = (script: string) =>
  * definition of the seed data here.
  */
 export const seedDatabase = () => runBackendScript("db:seed");
-
-/** Creates the e2e database if it is missing and recreates its schema. */
-export const resetDatabase = () => runBackendScript("db:reset");

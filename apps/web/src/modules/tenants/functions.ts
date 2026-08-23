@@ -1,4 +1,5 @@
 import { ApiClient } from "@repo/api-client/ApiClient";
+import { Id, IdFromString } from "@repo/contracts/tenants/inputs";
 import { Role } from "@repo/contracts/tenants/models";
 import { createServerFn } from "@tanstack/react-start";
 import { Effect, Schema } from "effect";
@@ -11,27 +12,29 @@ import { runBackend } from "../../shared/backend/run.server";
  * each one with a fetch stub, so importing `*.server.ts` modules is safe here
  * and not in the route files that call these.
  *
- * Authorization is not repeated here — the API enforces it, and every failure
- * comes back as a tagged contract error that `runBackend` turns into something
- * the router understands.
+ * These are public endpoints, so each validates its own input with the same
+ * schemas the contract uses. Authorization is NOT repeated here — it lives in
+ * the API, behind the contract, and every refusal comes back as a tagged error
+ * that `runBackend` turns into something the router understands. (The README
+ * says the same; if the two ever disagree, the README lost.)
  */
 
-const TenantScope = Schema.Struct({ tenantId: Schema.FiniteFromString });
+const TenantScope = Schema.Struct({ tenantId: IdFromString });
 
 const MemberInput = Schema.Struct({
-  tenantId: Schema.FiniteFromString,
-  userId: Schema.Int,
+  tenantId: IdFromString,
+  userId: Id,
 });
 
 const MemberRoleInput = Schema.Struct({
-  tenantId: Schema.FiniteFromString,
-  userId: Schema.Int,
+  tenantId: IdFromString,
+  userId: Id,
   role: Role,
 });
 
 const AddMemberInput = Schema.Struct({
-  tenantId: Schema.FiniteFromString,
-  userId: Schema.Int,
+  tenantId: IdFromString,
+  userId: Id,
   role: Schema.optional(Role),
 });
 
@@ -59,13 +62,19 @@ export const getMembers = createServerFn({ method: "GET" })
 
     // The console needs its own membership to evaluate the policies. It knows
     // which user it is acting as, and the role is already in the list — so no
-    // extra round trip and no `/me` endpoint for now.
+    // extra round trip and no `/me` endpoint for now. The API answers this
+    // request only for members, so the caller must be in its own list; a miss
+    // is a data bug, not a state to design UI for.
     const identity = resolveIdentity();
     const self = members.find((member) => member.userId === identity.userId);
 
+    if (!self) {
+      throw new Error(`member list for tenant ${data.tenantId} is missing the caller`);
+    }
+
     return {
       members,
-      viewer: self && { userId: self.userId, role: self.role },
+      viewer: { userId: self.userId, role: self.role },
     };
   });
 

@@ -1,163 +1,52 @@
-# Turborepo starter
+# saas-starter-lab
 
-This Turborepo starter is maintained by the Turborepo core team.
+A personal architecture template for web services: an [Effect](https://effect.website/)
+API and a [TanStack Start](https://tanstack.com/start) console sharing one HTTP
+contract and one set of authorization predicates, in a Bun + Turborepo monorepo.
 
-## Using this example
+Not a product — a reference. The point of every choice here is to be worth
+copying into the next service.
 
-Run the following command:
+## Apps and packages
 
-```sh
-npx create-turbo@latest
+- `@repo/backend` — the API: Effect on Bun, Drizzle, Postgres
+- `@repo/web` — the console: TanStack Start with Chakra UI
+- `@repo/e2e` — [Playwright](https://playwright.dev) tests driving both against a real database
+- `@repo/contracts` — the HTTP contract: the API implements it, the console derives its client from it
+- `@repo/policies` — authorization predicates, evaluated by both sides
+- `@repo/api-client` — typed client built from the contract
+- `@repo/typescript-config` — shared `tsconfig.json` presets (`base`, `node`, `react-app`, `react-library`)
+
+Each package's README explains its own decisions; this file is the map.
+
+## Getting started
+
+```bash
+bun install
+cd apps/backend && bun run db:reset   # create + migrate + seed the dev database
+bun run dev                            # from the root: API on :3001, console on :3000
 ```
 
-## What's inside?
+Postgres is expected on `localhost:5432`; override with `DATABASE_URL`.
 
-This Turborepo includes the following packages/apps:
+## Toolbox
 
-### Apps and Packages
+- [TypeScript 7](https://www.typescriptlang.org/) for static type checking
+- [Oxlint](https://oxc.rs/docs/guide/usage/linter) for linting (`.oxlintrc.json`),
+  [Oxfmt](https://oxc.rs/docs/guide/usage/formatter) for formatting
+- [Vitest](https://vitest.dev) for unit and integration tests (`bun run test`),
+  Playwright for end-to-end tests (`bun run test:e2e`)
+- Dependency versions live in the workspace `catalog` in `package.json`; internal
+  packages reference each other with `workspace:*`
 
-- `@repo/backend`: the API — [Effect](https://effect.website/) on Bun, Drizzle, Postgres
-- `@repo/web`: the console — [TanStack Start](https://tanstack.com/start) with Chakra UI
-- `@repo/e2e`: [Playwright](https://playwright.dev) tests driving both of them against a real database
-- `@repo/contracts`: the HTTP contract — the API implements it, the console derives its client from it
-- `@repo/policies`: authorization predicates, evaluated by both sides
-- `@repo/api-client`: typed client built from the contract
-- `@repo/typescript-config`: shared `tsconfig.json` presets (`base`, `node`, `react-app`, `react-library`)
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [Oxlint](https://oxc.rs/docs/guide/usage/linter) for code linting (configured in `.oxlintrc.json`)
-- [Oxfmt](https://oxc.rs/docs/guide/usage/formatter) for code formatting
-- [Vitest](https://vitest.dev) for unit tests (`bun run test`) and
-  [Playwright](https://playwright.dev) for end-to-end tests (`bun run test:e2e`)
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
+```bash
+bun run build          # turbo build across the workspace
+bun run lint
+bun run check-types
+bun run test
+bun run test:e2e
+bun run format
 ```
 
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo build
-bun dlx turbo build
-bun exec turbo build
-```
-
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo build --filter=docs
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo build --filter=docs
-bun exec turbo build --filter=docs
-bun exec turbo build --filter=docs
-```
-
-### Develop
-
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo dev
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo dev
-bun exec turbo dev
-bun exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-bun exec turbo dev --filter=web
-bun exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-bun exec turbo login
-bun exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-bun exec turbo link
-bun exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+One exception to the catalog: `apps/backend` pins `oxlint` and `typescript` to
+the exact versions `@effect/tsgo` ships patched binaries for — see its README.

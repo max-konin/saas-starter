@@ -1,5 +1,5 @@
 import { AuthContext } from "@repo/contracts/auth/AuthContext";
-import { hasMinRole, type Actor, type Role } from "@repo/policies/roles";
+import type { Actor } from "@repo/policies/roles";
 import { Effect } from "effect";
 import { NotPermitted } from "./errors.ts";
 
@@ -23,5 +23,3 @@ export const authorize = (predicate: (actor: Actor) => boolean) =>
       return yield* new NotPermitted();
     }
   });
-
-export const requireRole = (minRole: Role) => authorize((actor) => hasMinRole(actor.role, minRole));

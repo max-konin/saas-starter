@@ -5,12 +5,10 @@ node_modules
 .pnp
 .pnp.js
 
-# Local env files
+# Local env files — every variant except the committed examples
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+!.env.example
 
 # Testing
 coverage
@@ -24,9 +22,12 @@ coverage
 # Build Outputs
 .output/
 .tanstack/
+.nitro/
+storybook-static/
 out/
 build
 dist
+*.tsbuildinfo
 
 
 # Debug

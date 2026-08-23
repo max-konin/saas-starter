@@ -15,3 +15,5 @@ export class TenantMustKeepAnOwner extends Data.TaggedError("TenantMustKeepAnOwn
  * distinction is not worth a second round trip to establish.
  */
 export class MembershipConflict extends Data.TaggedError("MembershipConflict")<{}> {}
+
+export class TenantSlugTaken extends Data.TaggedError("TenantSlugTaken")<{}> {}

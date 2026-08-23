@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+
 /**
  * Where the harness runs. Ports differ from the development ones on purpose:
  * an e2e run and a `bun run dev` can be up at the same time.
@@ -12,5 +14,5 @@ export const apiPort = Number(process.env.E2E_API_PORT ?? 3101);
 export const databaseUrl =
   process.env.E2E_DATABASE_URL ?? "postgres://localhost:5432/saas_starter_e2e";
 
-export const backendDir = new URL("../../../backend/", import.meta.url).pathname;
-export const webDir = new URL("../../../web/", import.meta.url).pathname;
+export const backendDir = fileURLToPath(new URL("../../../backend/", import.meta.url));
+export const webDir = fileURLToPath(new URL("../../../web/", import.meta.url));

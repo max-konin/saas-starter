@@ -1,5 +1,6 @@
 import { HttpApiError, HttpApiMiddleware } from "effect/unstable/httpapi";
 import { AuthContext } from "./AuthContext.ts";
+import { Identity } from "./Identity.ts";
 
 /**
  * Endpoints tagged with this middleware are authenticated: the handler receives
@@ -15,4 +16,16 @@ export class AuthMiddleware extends HttpApiMiddleware.Service<
   { provides: AuthContext }
 >()("app/AuthMiddleware", {
   error: [HttpApiError.Unauthorized, HttpApiError.Forbidden],
+}) {}
+
+/**
+ * Authenticated, but not tenant-scoped: the handler receives `Identity` only.
+ * For endpoints that exist before a tenant does — listing the caller's tenants,
+ * creating one. The same wire-format caveat as above applies.
+ */
+export class IdentityMiddleware extends HttpApiMiddleware.Service<
+  IdentityMiddleware,
+  { provides: Identity }
+>()("app/IdentityMiddleware", {
+  error: [HttpApiError.Unauthorized],
 }) {}

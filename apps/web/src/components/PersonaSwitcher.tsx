@@ -1,22 +1,30 @@
-import { NativeSelect, Text } from "@chakra-ui/react";
-import { useRouter } from "@tanstack/react-router";
+import { NativeSelect } from "@chakra-ui/react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { personas } from "../shared/auth/personas";
 
 /**
  * Stands in for signing in. Writes the chosen fixture user to a cookie that the
- * server reads on the next request, then re-runs the loaders so the whole page
- * reflects the new identity — including which actions the policies allow.
+ * server reads on the next request, then drops the whole query cache: every
+ * answer in it was given to the previous identity, so all of it is refetched —
+ * including which actions the policies allow.
+ *
+ * Disabled while that happens: a second switch mid-flight could land its round
+ * trip out of order and leave the page showing one persona while the cookie
+ * names another.
  */
 export function PersonaSwitcher({ userId }: { userId: number }) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
+  const [switching, setSwitching] = useState(false);
 
   const handlePersonaChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     document.cookie = `demo_user_id=${event.target.value}; path=/; max-age=604800; samesite=lax`;
-    void router.invalidate();
+    setSwitching(true);
+    queryClient.invalidateQueries().finally(() => setSwitching(false));
   };
 
   return (
-    <NativeSelect.Root size="sm" width="auto">
+    <NativeSelect.Root size="sm" width="auto" disabled={switching}>
       <NativeSelect.Field
         aria-label="Acting as"
         value={String(userId)}
@@ -30,13 +38,5 @@ export function PersonaSwitcher({ userId }: { userId: number }) {
       </NativeSelect.Field>
       <NativeSelect.Indicator />
     </NativeSelect.Root>
-  );
-}
-
-export function PersonaHint() {
-  return (
-    <Text fontSize="xs" color="fg.muted">
-      No authentication yet — the console sends this user id in a header.
-    </Text>
   );
 }

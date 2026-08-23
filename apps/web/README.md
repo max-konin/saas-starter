@@ -63,10 +63,12 @@ src/
     tenant-members-page/
       MembersPage.tsx
       loader.ts
+      useMemberMutations.ts
       ui/MembersTable.tsx
       ui/MemberRow.tsx
       ui/AddMemberForm.tsx
   modules/tenants/functions.ts  server functions for the tenants context
+  modules/tenants/queries.ts    query keys and query options for that context
   components/                   genuinely shared components
   components/ui/                Chakra CLI snippets — generated, then owned
   theme/system.ts               design tokens — the palette and type scale
@@ -129,6 +131,36 @@ Stories sit next to the component they describe (`PageHeader.stories.tsx`).
 Storybook runs on its own `.storybook/vite.config.ts`: the Start plugin and the
 deployment preset would otherwise try to build a server around every story.
 
+## Data
+
+TanStack Query is the data layer; the router owns routing. They meet in
+`router.tsx`, where one `QueryClient` is created, handed to the router as
+context, and wired to SSR with `setupRouterSsrQueryIntegration` — what the
+server fetched is dehydrated into the payload and hydrated in the browser, so
+the first render costs no extra request.
+
+```
+loader        context.queryClient.ensureQueryData(membersQueryOptions(id))   primes the cache
+component     useSuspenseQuery(membersQueryOptions(id))                      reads it, stays subscribed
+mutation      invalidateQueries({ queryKey: tenantKeys.members(id) })        refreshes exactly that
+```
+
+Keys are built by one factory per context (`modules/<context>/queries.ts`) and
+are hierarchical, so a mutation can state what it changed rather than which
+screens to refresh: `tenantKeys.all` reaches everything, `tenantKeys.members(id)`
+reaches one list. Switching persona is the widest statement of all — every
+answer in the cache was given to the previous identity, so the switcher
+invalidates the lot.
+
+Writes live in a hook next to the page (`useMemberMutations`). The role change
+is optimistic: a native `<select>` moves the moment it is clicked, so the new
+role is written into the cache immediately and rolled back if the API refuses.
+The other two just invalidate — there is nothing to show early about a row that
+is about to disappear.
+
+Queries do not retry (`router.tsx`): the failures here are the API's declared
+refusals — 401, 403, 404, 409 — and none of them get better by asking again.
+
 ## Conventions
 
 **Everything is isomorphic by default.** Route loaders run on the server during
@@ -145,9 +177,10 @@ a loader — it goes behind one of these boundaries:
 The import protection is enforced at build time, not by convention: a route
 that reaches a `.server.ts` module outside a server function fails `bun run build`.
 
-**Server functions are public endpoints.** Each one validates its own input and
-enforces its own authorization. A route's `beforeLoad` guard is navigation UX,
-not the data boundary.
+**Server functions are public endpoints.** Each one validates its own input
+with the contract's schemas. Authorization is NOT repeated in them — it lives in
+the API behind the contract, and refusals come back as tagged errors. A route's
+`beforeLoad` guard is navigation UX, not the data boundary.
 
 **Env** is read inside handlers, never at module scope — a module-scope read is
 baked in at build time and is `undefined` on request-scoped runtimes. Only
@@ -173,7 +206,7 @@ browser → RPC stub (fetch) → server function → @repo/api-client → apps/b
 ```
 
 Identity never leaves the server, there is no CORS to arrange, and Effect stays
-out of the client bundle (320 kB, no Effect in it). `run.server.ts` translates
+out of the client bundle (no Effect in it). `run.server.ts` translates
 the contract's declared errors into router primitives — `NotFound` becomes
 `notFound()`, the rest become a `BackendError` the route can branch on.
 

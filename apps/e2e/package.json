@@ -11,7 +11,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1",
-    "@repo/typescript-config": "*",
+    "@repo/typescript-config": "workspace:*",
     "@types/node": "catalog:",
     "oxlint": "catalog:",
     "typescript": "catalog:"

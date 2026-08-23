@@ -1,5 +1,6 @@
 import { AuthContext, type AuthContextData } from "@repo/contracts/auth/AuthContext";
-import { AuthMiddleware } from "@repo/contracts/auth/middleware";
+import { Identity } from "@repo/contracts/auth/Identity";
+import { AuthMiddleware, IdentityMiddleware } from "@repo/contracts/auth/middleware";
 import { Context, Effect, Layer, Option } from "effect";
 import { Headers, HttpServerRequest } from "effect/unstable/http";
 import { HttpApiError } from "effect/unstable/httpapi";
@@ -64,5 +65,23 @@ export const AuthMiddlewareLive = Layer.effect(
 
         return yield* Effect.provideService(httpEffect, AuthContext, context);
       });
+  }),
+);
+
+/**
+ * The identity half of the same stub: `x-user-id` alone, no tenant. Endpoints
+ * under this middleware act on the caller's own resources across tenants, so
+ * there is no membership to look up — scoping happens in their queries.
+ */
+export const IdentityMiddlewareLive = Layer.succeed(IdentityMiddleware, (httpEffect) =>
+  Effect.gen(function* () {
+    const request = yield* HttpServerRequest.HttpServerRequest;
+    const userId = headerId(request.headers, "x-user-id");
+
+    if (Option.isNone(userId)) {
+      return yield* new HttpApiError.Unauthorized();
+    }
+
+    return yield* Effect.provideService(httpEffect, Identity, { userId: userId.value });
   }),
 );

@@ -56,4 +56,19 @@ export const visit = async (page: Page, path: string) => {
   await page.locator("body[data-hydrated='true']").waitFor();
 };
 
+/** Reloads and, like `visit`, waits for the page to become interactive again. */
+export const reload = async (page: Page) => {
+  await page.reload();
+  await page.locator("body[data-hydrated='true']").waitFor();
+};
+
+/**
+ * Waits for the next server-function round trip to complete. A native control
+ * moves the moment it is clicked whether or not the write behind it succeeded,
+ * so a mutation test must hold until the POST lands before it asserts or
+ * reloads — reloading earlier can cancel the write mid-flight.
+ */
+export const nextWrite = (page: Page) =>
+  page.waitForResponse((response) => response.request().method() === "POST");
+
 export { expect } from "@playwright/test";

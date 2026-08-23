@@ -1,17 +1,25 @@
 import type { Member } from "@repo/contracts/tenants/models";
-import { and, count, eq } from "drizzle-orm";
+import { and, eq, getTableColumns } from "drizzle-orm";
 import { Effect, Option } from "effect";
 import { Db } from "../../../shared/db/Db.ts";
 import { users } from "../../users/models/schema.ts";
 import { memberships, tenants } from "./schema.ts";
 import { toTenant } from "./Tenant.ts";
 
-export const listTenants = Effect.gen(function* () {
-  const db = yield* Db;
-  const rows = yield* db.use((client) => client.select().from(tenants));
+/** The tenants the user belongs to — the collection is always caller-scoped. */
+export const listTenantsFor = (userId: number) =>
+  Effect.gen(function* () {
+    const db = yield* Db;
+    const rows = yield* db.use((client) =>
+      client
+        .select(getTableColumns(tenants))
+        .from(tenants)
+        .innerJoin(memberships, eq(memberships.tenantId, tenants.id))
+        .where(eq(memberships.userId, userId)),
+    );
 
-  return rows.map(toTenant);
-});
+    return rows.map(toTenant);
+  });
 
 export const findMembership = (tenantId: number, userId: number) =>
   Effect.gen(function* () {
@@ -52,16 +60,23 @@ export const listMembers = (tenantId: number) =>
     return rows satisfies ReadonlyArray<Member>;
   });
 
-export const countOwners = (tenantId: number) =>
+/**
+ * Counts the tenant's owners while locking their rows for the rest of the
+ * transaction. The last-owner invariant is check-then-write; without the lock,
+ * two concurrent removals both count two owners and both proceed. Outside a
+ * transaction the lock is released immediately and this is a plain count.
+ */
+export const lockOwners = (tenantId: number) =>
   Effect.gen(function* () {
     const db = yield* Db;
 
     const rows = yield* db.use((client) =>
       client
-        .select({ value: count() })
+        .select({ userId: memberships.userId })
         .from(memberships)
-        .where(and(eq(memberships.tenantId, tenantId), eq(memberships.role, "owner"))),
+        .where(and(eq(memberships.tenantId, tenantId), eq(memberships.role, "owner")))
+        .for("update"),
     );
 
-    return rows[0]?.value ?? 0;
+    return rows.length;
   });

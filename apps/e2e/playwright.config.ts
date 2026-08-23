@@ -7,11 +7,16 @@ import { apiPort, backendDir, databaseUrl, webDir, webPort } from "./tests/suppo
  *
  * Both servers are started here, on ports of their own and against a database
  * of their own, so a `bun run dev` already running on 3000/3001 is never
- * disturbed and never disturbs a run.
+ * disturbed and never disturbs a run. `reuseExistingServer` stays off for the
+ * same reason: a leftover server from an earlier run may point at a different
+ * database, and failures from that look like data bugs.
+ *
+ * The database is reset in the API server's own command — chained before the
+ * server, because Playwright starts `webServer` entries before `globalSetup`
+ * runs, and the API must boot against a database that already has the schema.
  */
 export default defineConfig({
   testDir: "./tests",
-  globalSetup: "./tests/support/global-setup.ts",
   // One database, reseeded between tests.
   workers: 1,
   fullyParallel: false,
@@ -25,19 +30,21 @@ export default defineConfig({
   projects: [{ name: "chromium", use: devices["Desktop Chrome"] }],
   webServer: [
     {
-      command: "bun src/index.ts",
+      command: "bun run db:reset && bun src/index.ts",
       cwd: backendDir,
       port: apiPort,
+      timeout: 120_000,
       env: { DATABASE_URL: databaseUrl, PORT: String(apiPort) },
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       stdout: "pipe",
     },
     {
       command: `bunx vite dev --port ${webPort} --strictPort`,
       cwd: webDir,
       port: webPort,
+      timeout: 120_000,
       env: { API_URL: `http://localhost:${apiPort}` },
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       stdout: "pipe",
     },
   ],

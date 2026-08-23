@@ -7,8 +7,11 @@ import { Schema } from "effect";
 import { validator } from "../../../shared/validator";
 
 export type AddMemberFormProps = {
-  readonly viewer: Actor | undefined;
-  readonly onSubmit: (userId: number, role: Role) => void;
+  readonly viewer: Actor;
+  /** A mutation is in flight: the form holds still until it lands. */
+  readonly pending: boolean;
+  /** Resolves with whether the write was saved. */
+  readonly onSubmit: (userId: number, role: Role) => Promise<boolean>;
 };
 
 // The same schema language as the API contract: the form holds the raw input
@@ -29,21 +32,24 @@ const errorText = (errors: ReadonlyArray<unknown>) =>
     )
     .find((message) => message !== "") ?? "";
 
-export function AddMemberForm({ viewer, onSubmit }: AddMemberFormProps) {
+export function AddMemberForm({ viewer, pending, onSubmit }: AddMemberFormProps) {
   const form = useForm({
     defaultValues: { userId: "", role: "member" as Role },
     validators: { onChange: validator(AddMemberFormValues) },
-    onSubmit: ({ value }) => {
-      onSubmit(Number(value.userId), value.role);
-      form.reset();
-    },
+    // the reset waits for the write: a failed add keeps what the user typed
+    onSubmit: ({ value }) =>
+      onSubmit(Number(value.userId), value.role).then((saved) => {
+        if (saved) {
+          form.reset();
+        }
+      }),
   });
 
   const values = useSelector(form.store, (state) => state.values);
 
   // Granting an elevated role requires an owner, so the button follows the role
   // the form is about to send, not just who is asking.
-  const allowed = viewer ? TenantsPolicy.canAddMember(values.role)(viewer) : false;
+  const allowed = TenantsPolicy.canAddMember(values.role)(viewer);
   const parsedUserId = Number(values.userId);
   const isValidUserId = Number.isSafeInteger(parsedUserId) && parsedUserId > 0;
 
@@ -99,7 +105,12 @@ export function AddMemberForm({ viewer, onSubmit }: AddMemberFormProps) {
           }}
         </form.Field>
 
-        <Button type="submit" colorPalette="brand" disabled={!allowed || !isValidUserId}>
+        <Button
+          type="submit"
+          colorPalette="brand"
+          loading={pending}
+          disabled={!allowed || !isValidUserId}
+        >
           Add member
         </Button>
       </HStack>
@@ -115,8 +126,7 @@ export function AddMemberForm({ viewer, onSubmit }: AddMemberFormProps) {
           // dead button with no explanation
           <>
             Adding someone as <b>{values.role}</b> requires the{" "}
-            <b>{values.role === "member" ? "admin" : "owner"}</b> role
-            {viewer ? <> — you are {viewer.role}.</> : "."}
+            <b>{values.role === "member" ? "admin" : "owner"}</b> role — you are {viewer.role}.
           </>
         )}
       </Text>

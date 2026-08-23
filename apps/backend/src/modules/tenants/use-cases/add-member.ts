@@ -3,6 +3,7 @@ import type { AddMemberInput } from "@repo/contracts/tenants/inputs";
 import { TenantsPolicy } from "@repo/policies/tenants/policies";
 import { Effect } from "effect";
 import { authorize } from "../../../shared/auth/authorize.ts";
+import { isForeignKeyViolation, isUniqueViolation } from "../../../shared/db/Db.ts";
 import { MembershipConflict } from "../errors.ts";
 import * as TenantMutations from "../models/mutations.ts";
 
@@ -14,9 +15,18 @@ export const addMember = (input: AddMemberInput) =>
 
     const { tenant } = yield* AuthContext;
 
-    return yield* TenantMutations.addMember({
+    const inserted = TenantMutations.addMember({
       tenantId: tenant.id,
       userId: input.userId,
       role,
-    }).pipe(Effect.catchTag("DbError", () => new MembershipConflict()));
+    });
+
+    // only the two constraint violations are the caller's fault — a duplicate
+    // membership (23505) or an unknown user id (23503); anything else is
+    // infrastructure and stays a DbError
+    return yield* Effect.catchTag(inserted, "DbError", (error) =>
+      Effect.fail(
+        isUniqueViolation(error) || isForeignKeyViolation(error) ? new MembershipConflict() : error,
+      ),
+    );
   });

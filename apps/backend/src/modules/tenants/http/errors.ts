@@ -2,11 +2,17 @@ import { Effect } from "effect";
 import { HttpApiError } from "effect/unstable/httpapi";
 import type { NotPermitted } from "../../../shared/auth/errors.ts";
 import type { DbError } from "../../../shared/db/Db.ts";
-import type { MembershipConflict, MembershipNotFound, TenantMustKeepAnOwner } from "../errors.ts";
+import type {
+  MembershipConflict,
+  MembershipNotFound,
+  TenantMustKeepAnOwner,
+  TenantSlugTaken,
+} from "../errors.ts";
 
 type ModuleError =
   | NotPermitted
   | TenantMustKeepAnOwner
+  | TenantSlugTaken
   | MembershipNotFound
   | MembershipConflict
   | DbError;
@@ -21,7 +27,10 @@ type ModuleError =
  */
 const contractErrors = {
   NotPermitted: () => new HttpApiError.Forbidden(),
-  TenantMustKeepAnOwner: () => new HttpApiError.Forbidden(),
+  // an invariant, not a permission: the request was allowed but the change
+  // conflicts with the state the tenant must stay in
+  TenantMustKeepAnOwner: () => new HttpApiError.Conflict(),
+  TenantSlugTaken: () => new HttpApiError.Conflict(),
   MembershipNotFound: () => new HttpApiError.NotFound(),
   MembershipConflict: () => new HttpApiError.Conflict(),
 } as const satisfies Record<Exclude<ModuleError, DbError>["_tag"], () => unknown>;

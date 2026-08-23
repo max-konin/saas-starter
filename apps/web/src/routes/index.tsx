@@ -10,7 +10,8 @@ export const Route = createFileRoute("/")({
   //                   browser (for components that need the DOM to lay out)
   //   false         — neither runs on the server (browser-only state)
   ssr: true,
-  // The loader is isomorphic. It calls a server function, which is not.
+  // The loader is isomorphic; it primes the query cache through a server
+  // function, which is not.
   loader: loadTenants,
   component: TenantsPage,
 });

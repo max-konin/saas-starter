@@ -10,7 +10,7 @@ import {
   removeMember,
   updateMemberRole,
 } from "./mutations.ts";
-import { findMembership, listTenants } from "./queries.ts";
+import { findMembership, listTenantsFor } from "./queries.ts";
 
 const { users, tenants } = fixtures;
 
@@ -40,10 +40,10 @@ describe("tenant mutations", () => {
     Effect.gen(function* () {
       yield* deleteTenant(tenants.acme.id);
 
-      const rows = yield* listTenants;
+      const rows = yield* listTenantsFor(users.alice.id);
       const membership = yield* findMembership(tenants.acme.id, users.alice.id);
 
-      assert.isFalse(rows.some((t) => t.id === tenants.acme.id));
+      assert.isFalse(rows.some((tenant) => tenant.id === tenants.acme.id));
       assert.isTrue(Option.isNone(membership));
     }).pipe(Effect.provide(DbLive)),
   );
@@ -62,13 +62,16 @@ describe("tenant mutations", () => {
     }).pipe(Effect.provide(DbLive)),
   );
 
-  it.effect("removeMember deletes only the targeted membership", () =>
+  it.effect("removeMember deletes only the targeted membership and reports it", () =>
     Effect.gen(function* () {
-      yield* removeMember(tenants.acme.id, users.carol.id);
+      const removed = yield* removeMember(tenants.acme.id, users.carol.id);
+      const removedAgain = yield* removeMember(tenants.acme.id, users.carol.id);
 
       const gone = yield* findMembership(tenants.acme.id, users.carol.id);
       const kept = yield* findMembership(tenants.acme.id, users.bob.id);
 
+      assert.isTrue(removed);
+      assert.isFalse(removedAgain);
       assert.isTrue(Option.isNone(gone));
       assert.isTrue(Option.isSome(kept));
     }).pipe(Effect.provide(DbLive)),

@@ -27,16 +27,23 @@ export const deleteTenant = (tenantId: number) =>
     return yield* db.use((client) => client.delete(tenants).where(eq(tenants.id, tenantId)));
   }).pipe(Effect.asVoid);
 
+/**
+ * Reports whether a row was actually deleted, so a caller can tell a removal
+ * from a no-op — under concurrency the membership may already be gone.
+ */
 export const removeMember = (tenantId: number, userId: number) =>
   Effect.gen(function* () {
     const db = yield* Db;
 
-    return yield* db.use((client) =>
+    const rows = yield* db.use((client) =>
       client
         .delete(memberships)
-        .where(and(eq(memberships.tenantId, tenantId), eq(memberships.userId, userId))),
+        .where(and(eq(memberships.tenantId, tenantId), eq(memberships.userId, userId)))
+        .returning({ userId: memberships.userId }),
     );
-  }).pipe(Effect.asVoid);
+
+    return rows.length > 0;
+  });
 
 export const updateMemberRole = (tenantId: number, userId: number, role: Role) =>
   Effect.gen(function* () {

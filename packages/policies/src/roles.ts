@@ -15,3 +15,8 @@ export type Actor = {
   readonly userId: number;
   readonly role: Role;
 };
+
+/** A caller before any tenant is involved — all that identity-level rules see. */
+export type Identity = {
+  readonly userId: number;
+};

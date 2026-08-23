@@ -1,20 +1,19 @@
 import { Card } from "@chakra-ui/react";
-import { getRouteApi } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { PageHeader } from "../../components/PageHeader";
+import { tenantsQueryOptions } from "../../modules/tenants/queries";
 import { TenantsTable } from "./ui/TenantsTable";
 
-// The page cannot import `Route` from the route file — that file imports this
-// one. `getRouteApi` reads the same route by id, with the same types.
-const route = getRouteApi("/");
-
 export function TenantsPage() {
-  const tenants = route.useLoaderData();
+  // The loader already put this in the cache, so this reads rather than fetches
+  // — and stays subscribed, so an invalidation elsewhere refreshes the table.
+  const { data: tenants } = useSuspenseQuery(tenantsQueryOptions());
 
   return (
     <>
       <PageHeader
         title="Tenants"
-        description="Every workspace on this deployment. Open one to manage its members."
+        description="The workspaces you belong to. Open one to manage its members."
       />
 
       <Card.Root mt="8">

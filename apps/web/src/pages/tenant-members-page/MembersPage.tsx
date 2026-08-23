@@ -1,12 +1,12 @@
 import { Alert, Card, Heading } from "@chakra-ui/react";
 import type { Role } from "@repo/policies/roles";
-import { getRouteApi, useRouter } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { getRouteApi } from "@tanstack/react-router";
 import { PageHeader } from "../../components/PageHeader";
-import { addMember, changeMemberRole, removeMember } from "../../modules/tenants/functions";
+import { membersQueryOptions } from "../../modules/tenants/queries";
 import { AddMemberForm } from "./ui/AddMemberForm";
 import { MembersTable } from "./ui/MembersTable";
+import { useMemberMutations } from "./useMemberMutations";
 
 // The page cannot import `Route` from the route file — that file imports this
 // one. `getRouteApi` reads the same route by id, with the same types.
@@ -14,36 +14,26 @@ const route = getRouteApi("/tenants/$tenantId");
 
 export function MembersPage() {
   const { tenantId } = route.useParams();
-  const { members, viewer } = route.useLoaderData();
-  const router = useRouter();
-  const [error, setError] = useState<string>();
 
-  // useServerFn wires router-level throws (redirect / notFound) back into the
-  // router instead of leaving them as rejected promises.
-  const runAdd = useServerFn(addMember);
-  const runChangeRole = useServerFn(changeMemberRole);
-  const runRemove = useServerFn(removeMember);
+  // remount per tenant: a mutation's error must not survive navigation into
+  // another tenant
+  return <TenantMembers key={tenantId} tenantId={tenantId} />;
+}
 
-  const run = async (action: () => Promise<unknown>) => {
-    setError(undefined);
-
-    try {
-      await action();
-      // The write is persisted; re-run the loaders before continuing so the
-      // table reflects the stored state rather than local guesswork.
-      await router.invalidate({ sync: true });
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "The change could not be saved.");
-    }
-  };
+function TenantMembers({ tenantId }: { tenantId: string }) {
+  // the loader primed this; reading it here keeps the page subscribed, so a
+  // mutation's invalidation refreshes the table without re-running any loader
+  const { data } = useSuspenseQuery(membersQueryOptions(tenantId));
+  const { members, viewer } = data;
+  const mutations = useMemberMutations(tenantId);
 
   const ownerCount = members.filter((member) => member.role === "owner").length;
 
-  const handleChangeRole = (userId: number, role: Role) =>
-    run(() => runChangeRole({ data: { tenantId, userId, role } }));
-  const handleRemove = (userId: number) => run(() => runRemove({ data: { tenantId, userId } }));
   const handleAdd = (userId: number, role: Role) =>
-    run(() => runAdd({ data: { tenantId, userId, role } }));
+    mutations.add(userId, role).then(
+      () => true,
+      () => false,
+    );
 
   return (
     <>
@@ -53,24 +43,15 @@ export function MembersPage() {
         description="Roles are enforced by the API. The controls below are disabled by the same rules, so nothing is offered that would be refused."
       />
 
-      {error ? (
+      {mutations.error ? (
         <Alert.Root status="error" mt="6">
           <Alert.Indicator />
           <Alert.Content>
             <Alert.Title>The change was not saved</Alert.Title>
-            <Alert.Description>{error}</Alert.Description>
+            <Alert.Description>{mutations.error}</Alert.Description>
           </Alert.Content>
         </Alert.Root>
       ) : null}
-
-      {viewer ? null : (
-        <Alert.Root status="info" mt="6">
-          <Alert.Indicator />
-          <Alert.Description>
-            You are not a member of this tenant, so every action is read-only.
-          </Alert.Description>
-        </Alert.Root>
-      )}
 
       <Card.Root mt="6">
         <Card.Body>
@@ -78,8 +59,9 @@ export function MembersPage() {
             members={members}
             viewer={viewer}
             ownerCount={ownerCount}
-            onChangeRole={handleChangeRole}
-            onRemove={handleRemove}
+            pending={mutations.pending}
+            onChangeRole={mutations.changeRole}
+            onRemove={mutations.remove}
           />
         </Card.Body>
       </Card.Root>
@@ -91,7 +73,7 @@ export function MembersPage() {
           </Heading>
         </Card.Header>
         <Card.Body>
-          <AddMemberForm viewer={viewer} onSubmit={handleAdd} />
+          <AddMemberForm viewer={viewer} pending={mutations.pending} onSubmit={handleAdd} />
         </Card.Body>
       </Card.Root>
     </>

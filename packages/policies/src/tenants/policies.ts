@@ -1,12 +1,23 @@
-import { hasMinRole, type Actor, type Role } from "../roles.ts";
+import { hasMinRole, type Actor, type Identity, type Role } from "../roles.ts";
 
 export const TenantsPolicy = {
+  // Trivially true today, but stated so the rule has an address: every endpoint
+  // has a predicate, and when "who may create tenants" gets a real answer
+  // (a plan, a quota, an allow-list) it lands here, not in a handler.
+  canCreate: (_identity: Identity) => true,
+
+  // Any member may read the roster — membership itself is the permission.
+  canListMembers: (_actor: Actor) => true,
+
   canDelete: (actor: Actor) => hasMinRole(actor.role, "owner"),
 
   // granting an elevated role requires the owner; plain members can be added by admins
   canAddMember: (role: Role) => (actor: Actor) =>
     role === "member" ? hasMinRole(actor.role, "admin") : hasMinRole(actor.role, "owner"),
 
+  // Deliberately ignores the target: an owner may change anyone's role,
+  // including demoting a co-owner. The only guard on that is the invariant
+  // below — the tenant must keep an owner.
   canChangeRole: (actor: Actor) => hasMinRole(actor.role, "owner"),
 
   // you can always remove yourself; removing others requires the admin role

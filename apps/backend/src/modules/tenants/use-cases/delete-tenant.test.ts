@@ -4,7 +4,7 @@ import { NotPermitted } from "../../../shared/auth/errors.ts";
 import { DbLive } from "../../../shared/db/Db.ts";
 import { useDatabase } from "../../../test/db.ts";
 import { fixtures } from "../../../shared/db/fixtures.ts";
-import { listTenants } from "../models/queries.ts";
+import { listTenantsFor } from "../models/queries.ts";
 import { deleteTenant } from "./delete-tenant.ts";
 import { asMember } from "./test-helpers.ts";
 
@@ -17,7 +17,7 @@ describe("delete-tenant use-case", () => {
     Effect.gen(function* () {
       yield* Effect.provide(deleteTenant, asMember(memberships.aliceOwnsAcme));
 
-      const rows = yield* listTenants;
+      const rows = yield* listTenantsFor(fixtures.users.alice.id);
 
       assert.isFalse(rows.some((t) => t.id === tenants.acme.id));
     }).pipe(Effect.provide(DbLive)),
@@ -31,7 +31,7 @@ describe("delete-tenant use-case", () => {
 
       assert.instanceOf(error, NotPermitted);
 
-      const rows = yield* listTenants;
+      const rows = yield* listTenantsFor(fixtures.users.alice.id);
 
       assert.isTrue(rows.some((t) => t.id === tenants.acme.id));
     }).pipe(Effect.provide(DbLive)),

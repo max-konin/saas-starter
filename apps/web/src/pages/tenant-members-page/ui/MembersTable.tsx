@@ -6,8 +6,10 @@ import { MemberRow } from "./MemberRow";
 
 export type MembersTableProps = {
   readonly members: ReadonlyArray<Member>;
-  readonly viewer: Actor | undefined;
+  readonly viewer: Actor;
   readonly ownerCount: number;
+  /** A mutation is in flight: every control holds still until it lands. */
+  readonly pending: boolean;
   readonly onChangeRole: (userId: number, role: Member["role"]) => void;
   readonly onRemove: (userId: number) => void;
 };
@@ -16,12 +18,13 @@ export function MembersTable({
   members,
   viewer,
   ownerCount,
+  pending,
   onChangeRole,
   onRemove,
 }: MembersTableProps) {
   // Every predicate below also runs inside the API. Here it only decides what
   // to offer; there it decides what is allowed.
-  const canChangeRoles = viewer ? TenantsPolicy.canChangeRole(viewer) : false;
+  const canChangeRoles = TenantsPolicy.canChangeRole(viewer);
 
   return (
     <Table.Root size="md">
@@ -38,13 +41,12 @@ export function MembersTable({
           <MemberRow
             key={member.userId}
             member={member}
-            isSelf={member.userId === viewer?.userId}
-            canChangeRole={canChangeRoles}
+            isSelf={member.userId === viewer.userId}
+            canChangeRole={canChangeRoles && !pending}
             canRemove={
-              viewer
-                ? TenantsPolicy.canRemoveMember(member.userId, member.role)(viewer) &&
-                  TenantsPolicy.keepsAnOwnerAfterRemoval(member.role, ownerCount)
-                : false
+              !pending &&
+              TenantsPolicy.canRemoveMember(member.userId, member.role)(viewer) &&
+              TenantsPolicy.keepsAnOwnerAfterRemoval(member.role, ownerCount)
             }
             isRoleAllowed={(role) =>
               TenantsPolicy.keepsAnOwnerAfterRoleChange(member.role, role, ownerCount)

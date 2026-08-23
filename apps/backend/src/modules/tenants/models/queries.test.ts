@@ -4,22 +4,28 @@ import { DbLive } from "../../../shared/db/Db.ts";
 import { useDatabase } from "../../../test/db.ts";
 import { fixtures } from "../../../shared/db/fixtures.ts";
 import { addMember } from "./mutations.ts";
-import { countOwners, findMembership, listMembers, listTenants } from "./queries.ts";
+import { findMembership, listMembers, listTenantsFor, lockOwners } from "./queries.ts";
 
 const { users, tenants } = fixtures;
 
 useDatabase();
 
 describe("tenant queries", () => {
-  it.effect("listTenants returns the fixture tenants", () =>
+  it.effect("listTenantsFor returns only the tenants the user belongs to", () =>
     Effect.gen(function* () {
-      const rows = yield* listTenants;
+      const alicesTenants = yield* listTenantsFor(users.alice.id);
+      const evesTenants = yield* listTenantsFor(users.eve.id);
+      const davesTenants = yield* listTenantsFor(users.dave.id);
 
-      assert.lengthOf(rows, 2);
       assert.sameMembers(
-        rows.map((tenant) => tenant.slug),
-        [tenants.acme.slug, tenants.globex.slug],
+        alicesTenants.map((tenant) => tenant.slug),
+        [tenants.acme.slug],
       );
+      assert.sameMembers(
+        evesTenants.map((tenant) => tenant.slug),
+        [tenants.globex.slug],
+      );
+      assert.lengthOf(davesTenants, 0);
     }).pipe(Effect.provide(DbLive)),
   );
 
@@ -55,15 +61,15 @@ describe("tenant queries", () => {
     }).pipe(Effect.provide(DbLive)),
   );
 
-  it.effect("countOwners counts only owners of the given tenant", () =>
+  it.effect("lockOwners counts only owners of the given tenant", () =>
     Effect.gen(function* () {
-      const initial = yield* countOwners(tenants.acme.id);
+      const initial = yield* lockOwners(tenants.acme.id);
 
       assert.strictEqual(initial, 1);
 
       yield* addMember({ tenantId: tenants.acme.id, userId: users.dave.id, role: "owner" });
 
-      const afterPromotion = yield* countOwners(tenants.acme.id);
+      const afterPromotion = yield* lockOwners(tenants.acme.id);
 
       assert.strictEqual(afterPromotion, 2);
     }).pipe(Effect.provide(DbLive)),

@@ -11,11 +11,11 @@
     "lint": "oxlint --max-warnings 0"
   },
   "dependencies": {
-    "@repo/policies": "*",
+    "@repo/policies": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@repo/typescript-config": "*",
+    "@repo/typescript-config": "workspace:*",
     "oxlint": "catalog:",
     "typescript": "catalog:"
   }

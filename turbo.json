@@ -5,17 +5,14 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": ["dist/**", ".output/**"]
+      "outputs": ["dist/**", ".output/**", ".nitro/**"]
     },
-    "lint": {
-      "dependsOn": ["^lint"]
-    },
+    "lint": {},
     "test": {
-      "dependsOn": ["^build"]
+      "env": ["DATABASE_URL"]
     },
     "test:e2e": {
-      "cache": false,
-      "dependsOn": ["^build"]
+      "cache": false
     },
     "check-types": {
       "dependsOn": ["^check-types"]
@@ -25,7 +22,6 @@
       "persistent": true
     },
     "build-storybook": {
-      "dependsOn": ["^build"],
       "outputs": ["storybook-static/**"]
     },
     "storybook": {
