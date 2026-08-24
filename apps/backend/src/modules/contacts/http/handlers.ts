@@ -1,0 +1,23 @@
+import { Api } from "@repo/contracts/api";
+import { HttpApiBuilder } from "effect/unstable/httpapi";
+import { createContact } from "../use-cases/create-contact.ts";
+import { deleteContact } from "../use-cases/delete-contact.ts";
+import { getImport, listRecentImports } from "../use-cases/list-imports.ts";
+import { listContacts } from "../use-cases/list-contacts.ts";
+import { startImport } from "../use-cases/start-import.ts";
+import { toContractErrors } from "./errors.ts";
+
+/**
+ * Implementations of the contacts endpoints. Paths, methods, payloads and
+ * statuses all come from the contract; what is left here is one call per
+ * endpoint into the use-case that owns the decision.
+ */
+export const ContactsApiLive = HttpApiBuilder.group(Api, "contacts", (handlers) =>
+  handlers
+    .handle("list", ({ query }) => listContacts(query.page ?? 1).pipe(toContractErrors))
+    .handle("create", ({ payload }) => createContact(payload).pipe(toContractErrors))
+    .handle("delete", ({ params }) => deleteContact(params.contactId).pipe(toContractErrors))
+    .handle("startImport", ({ payload }) => startImport(payload).pipe(toContractErrors))
+    .handle("listImports", () => listRecentImports.pipe(toContractErrors))
+    .handle("getImport", ({ params }) => getImport(params.importId).pipe(toContractErrors)),
+);

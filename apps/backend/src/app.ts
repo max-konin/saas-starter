@@ -2,6 +2,7 @@ import { BunHttpServer } from "@effect/platform-bun";
 import { Api } from "@repo/contracts/api";
 import { Layer } from "effect";
 import { HttpApiBuilder } from "effect/unstable/httpapi";
+import { ContactsApiLive } from "./modules/contacts/http/handlers.ts";
 import { TenantsApiLive } from "./modules/tenants/http/handlers.ts";
 import { MembershipLookupLive } from "./modules/tenants/membership-lookup.ts";
 import { AuthMiddlewareLive, IdentityMiddlewareLive } from "./shared/auth/auth-middleware.ts";
@@ -13,6 +14,7 @@ import { AuthMiddlewareLive, IdentityMiddlewareLive } from "./shared/auth/auth-m
  */
 export const AppRoutes = HttpApiBuilder.layer(Api).pipe(
   Layer.provide(TenantsApiLive),
+  Layer.provide(ContactsApiLive),
   Layer.provide(AuthMiddlewareLive),
   Layer.provide(IdentityMiddlewareLive),
   Layer.provide(MembershipLookupLive),

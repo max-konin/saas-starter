@@ -3,6 +3,8 @@ import { pushSchema } from "drizzle-kit/api";
 import { sql } from "drizzle-orm";
 import { drizzle as drizzleNodePg } from "drizzle-orm/node-postgres";
 import { Effect } from "effect";
+import * as contactsSchema from "../../modules/contacts/models/schema.ts";
+import * as jobsSchema from "../../modules/jobs/models/schema.ts";
 import * as tenantsSchema from "../../modules/tenants/models/schema.ts";
 import * as usersSchema from "../../modules/users/models/schema.ts";
 
@@ -46,7 +48,7 @@ export const prepareDatabase = (url: string) =>
     yield* Effect.promise(() => migrator.execute(sql`CREATE SCHEMA public`));
 
     const { apply } = yield* Effect.promise(() =>
-      pushSchema({ ...usersSchema, ...tenantsSchema }, migrator),
+      pushSchema({ ...usersSchema, ...tenantsSchema, ...contactsSchema, ...jobsSchema }, migrator),
     );
 
     yield* Effect.promise(() => apply());

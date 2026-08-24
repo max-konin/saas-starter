@@ -1,5 +1,5 @@
 import { ApiClient } from "@repo/api-client/ApiClient";
-import { Id, IdFromString } from "@repo/contracts/tenants/inputs";
+import { Id, IdFromString } from "@repo/contracts/ids";
 import { Role } from "@repo/contracts/tenants/models";
 import { createServerFn } from "@tanstack/react-start";
 import { Effect, Schema } from "effect";

@@ -25,6 +25,8 @@ type PersonName = keyof typeof people;
 export const test = base.extend<{
   /** Acts as one of the seeded users, the way the persona switcher would. */
   actAs: (person: PersonName) => Promise<void>;
+  /** Every test drives the real API, so every test starts from the fixtures. */
+  seededDatabase: void;
 }>({
   actAs: async ({ context }, use) => {
     await use(async (person) => {
@@ -37,11 +39,24 @@ export const test = base.extend<{
       ]);
     });
   },
-});
 
-// Every test drives the real API, so every test starts from the fixtures.
-test.beforeEach(async () => {
-  await seedDatabase();
+  // An automatic fixture rather than `test.beforeEach` at module scope. A hook
+  // declared here would attach to whichever spec file imported this module
+  // first and to no other, because the import is cached for the rest of the
+  // worker's life — every later file would then run against whatever the
+  // previous one left behind. A fixture belongs to `test` itself, so it runs
+  // for every test in every file that uses it.
+  seededDatabase: [
+    // Playwright reads the destructuring pattern to work out which fixtures
+    // this one depends on, and rejects any other parameter form. It depends on
+    // none, so the pattern is empty.
+    // oxlint-disable-next-line no-empty-pattern
+    async ({}, use) => {
+      await seedDatabase();
+      await use();
+    },
+    { auto: true },
+  ],
 });
 
 /**

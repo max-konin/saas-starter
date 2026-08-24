@@ -30,6 +30,25 @@ bun run dev                            # from the root: API on :3001, console on
 
 Postgres is expected on `localhost:5432`; override with `DATABASE_URL`.
 
+## Background work
+
+Long jobs — the CSV contact import is the worked example — go through a queue in
+Postgres rather than a broker: the row and the job that processes it commit in
+one transaction, and workers claim jobs with `FOR UPDATE SKIP LOCKED`. See
+[`apps/backend/src/modules/jobs`](apps/backend/src/modules/jobs/README.md) for
+why, and for what a crashed worker costs.
+
+The runner shares the API's process by default, so the command above is all a
+developer needs. To run it as its own deployable instead:
+
+```bash
+INLINE_WORKER=false bun run dev              # the API, serving only requests
+cd apps/backend && bun run worker            # the jobs, beside it
+```
+
+Either way a job carries the `traceparent` of the request that queued it, so the
+click and the work it caused appear on one trace.
+
 ## Toolbox
 
 - [TypeScript 7](https://www.typescriptlang.org/) for static type checking

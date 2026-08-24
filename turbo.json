@@ -20,7 +20,13 @@
     "dev": {
       "cache": false,
       "persistent": true,
-      "env": ["OTEL_EXPORTER_OTLP_ENDPOINT", "LOG_FORMAT", "LOG_LEVEL", "LOG_SQL_PARAMS"]
+      "env": [
+        "OTEL_EXPORTER_OTLP_ENDPOINT",
+        "LOG_FORMAT",
+        "LOG_LEVEL",
+        "LOG_SQL_PARAMS",
+        "INLINE_WORKER"
+      ]
     },
     "build-storybook": {
       "outputs": ["storybook-static/**"]

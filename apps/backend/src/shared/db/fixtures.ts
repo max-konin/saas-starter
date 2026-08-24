@@ -1,4 +1,5 @@
 import { DateTime, Option } from "effect";
+import type { ContactRow } from "../../modules/contacts/models/Contact.ts";
 import type { MembershipRow } from "../../modules/tenants/models/Membership.ts";
 import type { TenantRow } from "../../modules/tenants/models/Tenant.ts";
 import type { UserRow } from "../../modules/users/models/User.ts";
@@ -26,8 +27,50 @@ export const fixtures = {
     carolMemberAtAcme: { id: 903, tenantId: 901, userId: 903, role: "member", createdAt },
     eveOwnsGlobex: { id: 904, tenantId: 902, userId: 905, role: "owner", createdAt },
   },
+  contacts: {
+    // Acme's address book, and one contact at globex that shares an address
+    // with an acme one — the uniqueness rule is per tenant, and a fixture is
+    // the cheapest way to keep that stated.
+    ada: {
+      id: 901,
+      tenantId: 901,
+      email: "ada@lovelace.dev",
+      firstName: "Ada",
+      lastName: "Lovelace",
+      company: "Analytical Engines",
+      createdAt,
+    },
+    grace: {
+      id: 902,
+      tenantId: 901,
+      email: "grace@hopper.dev",
+      firstName: "Grace",
+      lastName: "Hopper",
+      company: null,
+      createdAt,
+    },
+    alan: {
+      id: 903,
+      tenantId: 901,
+      email: "alan@turing.dev",
+      firstName: "Alan",
+      lastName: "Turing",
+      company: "Bletchley Park",
+      createdAt,
+    },
+    adaAtGlobex: {
+      id: 904,
+      tenantId: 902,
+      email: "ada@lovelace.dev",
+      firstName: "Ada",
+      lastName: "Lovelace",
+      company: null,
+      createdAt,
+    },
+  },
 } as const satisfies {
   users: Record<string, UserRow>;
   tenants: Record<string, TenantRow>;
   memberships: Record<string, MembershipRow>;
+  contacts: Record<string, ContactRow>;
 };

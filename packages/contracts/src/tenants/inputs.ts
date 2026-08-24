@@ -1,10 +1,6 @@
 import { Schema } from "effect";
+import { Id, IdFromString } from "../ids.ts";
 import { Role } from "./models.ts";
-
-/** Identifiers on the wire: positive integers, whether in a body or a path. */
-export const Id = Schema.Int.check(Schema.isGreaterThan(0));
-
-export const IdFromString = Schema.FiniteFromString.check(Schema.isInt(), Schema.isGreaterThan(0));
 
 /**
  * URL-facing and stored unbounded otherwise, so the contract is where the

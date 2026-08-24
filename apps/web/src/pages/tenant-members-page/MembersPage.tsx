@@ -3,6 +3,7 @@ import type { Role } from "@repo/policies/roles";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { PageHeader } from "../../components/PageHeader";
+import { TenantTabs } from "../../components/TenantTabs";
 import { membersQueryOptions } from "../../modules/tenants/queries";
 import { AddMemberForm } from "./ui/AddMemberForm";
 import { MembersTable } from "./ui/MembersTable";
@@ -42,6 +43,8 @@ function TenantMembers({ tenantId }: { tenantId: string }) {
         title="Members"
         description="Roles are enforced by the API. The controls below are disabled by the same rules, so nothing is offered that would be refused."
       />
+
+      <TenantTabs tenantId={tenantId} />
 
       {mutations.error ? (
         <Alert.Root status="error" mt="6">

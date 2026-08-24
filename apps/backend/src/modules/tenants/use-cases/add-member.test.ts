@@ -5,7 +5,7 @@ import { DbLive } from "../../../shared/db/Db.ts";
 import { useDatabase } from "../../../test/db.ts";
 import { fixtures } from "../../../shared/db/fixtures.ts";
 import { addMember } from "./add-member.ts";
-import { asMember } from "./test-helpers.ts";
+import { asMember } from "../../../test/auth.ts";
 
 const { users, memberships } = fixtures;
 

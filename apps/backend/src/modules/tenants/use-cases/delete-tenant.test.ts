@@ -6,7 +6,7 @@ import { useDatabase } from "../../../test/db.ts";
 import { fixtures } from "../../../shared/db/fixtures.ts";
 import { listTenantsFor } from "../models/queries.ts";
 import { deleteTenant } from "./delete-tenant.ts";
-import { asMember } from "./test-helpers.ts";
+import { asMember } from "../../../test/auth.ts";
 
 const { tenants, memberships } = fixtures;
 

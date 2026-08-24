@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as TenantsTenantIdRouteImport } from './routes/tenants/$tenantId'
+import { Route as TenantsTenantIdContactsRouteImport } from './routes/tenants/$tenantId_.contacts'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +29,50 @@ const TenantsTenantIdRoute = TenantsTenantIdRouteImport.update({
   path: '/tenants/$tenantId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TenantsTenantIdContactsRoute = TenantsTenantIdContactsRouteImport.update({
+  id: '/tenants/$tenantId_/contacts',
+  path: '/tenants/$tenantId/contacts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/api/health': typeof ApiHealthRoute
   '/tenants/$tenantId': typeof TenantsTenantIdRoute
+  '/tenants/$tenantId/contacts': typeof TenantsTenantIdContactsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api/health': typeof ApiHealthRoute
   '/tenants/$tenantId': typeof TenantsTenantIdRoute
+  '/tenants/$tenantId/contacts': typeof TenantsTenantIdContactsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/api/health': typeof ApiHealthRoute
   '/tenants/$tenantId': typeof TenantsTenantIdRoute
+  '/tenants/$tenantId_/contacts': typeof TenantsTenantIdContactsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/health' | '/tenants/$tenantId'
+  fullPaths:
+    '/' | '/api/health' | '/tenants/$tenantId' | '/tenants/$tenantId/contacts'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/health' | '/tenants/$tenantId'
-  id: '__root__' | '/' | '/api/health' | '/tenants/$tenantId'
+  to: '/' | '/api/health' | '/tenants/$tenantId' | '/tenants/$tenantId/contacts'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/health'
+    | '/tenants/$tenantId'
+    | '/tenants/$tenantId_/contacts'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApiHealthRoute: typeof ApiHealthRoute
   TenantsTenantIdRoute: typeof TenantsTenantIdRoute
+  TenantsTenantIdContactsRoute: typeof TenantsTenantIdContactsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +98,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TenantsTenantIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tenants/$tenantId_/contacts': {
+      id: '/tenants/$tenantId_/contacts'
+      path: '/tenants/$tenantId/contacts'
+      fullPath: '/tenants/$tenantId/contacts'
+      preLoaderRoute: typeof TenantsTenantIdContactsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +112,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiHealthRoute: ApiHealthRoute,
   TenantsTenantIdRoute: TenantsTenantIdRoute,
+  TenantsTenantIdContactsRoute: TenantsTenantIdContactsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
