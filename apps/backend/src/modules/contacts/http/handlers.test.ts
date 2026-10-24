@@ -1,14 +1,20 @@
 import { afterAll, assert, describe, it } from "@effect/vitest";
-import { CreateContactInput, StartImportInput } from "@repo/contracts/contacts/inputs";
-import type { ContactImport, ContactsPage } from "@repo/contracts/contacts/models";
+import {
+  ContactNoteInput,
+  CreateContactInput,
+  StartImportInput,
+} from "@repo/contracts/contacts/inputs";
+import type { ContactImport, ContactNote, ContactsPage } from "@repo/contracts/contacts/models";
 import { Effect, Schema } from "effect";
 import { fixtures } from "../../../shared/db/fixtures.ts";
 import { useDatabase } from "../../../test/db.ts";
 import { makeWebHandler } from "../../../test/http.ts";
 
-const { contacts, tenants, users } = fixtures;
+const { contactNotes, contacts, tenants, users } = fixtures;
 
 const encodeCreateContactInput = Schema.encodeSync(Schema.fromJsonString(CreateContactInput));
+
+const encodeContactNoteInput = Schema.encodeSync(Schema.fromJsonString(ContactNoteInput));
 
 const encodeStartImportInput = Schema.encodeSync(Schema.fromJsonString(StartImportInput));
 
@@ -279,6 +285,88 @@ describe("contacts module", () => {
       });
 
       assert.strictEqual(response.status, 404);
+    }),
+  );
+
+  it.effect("GET /contacts/:contactId/notes lists the contact's notes", () =>
+    Effect.gen(function* () {
+      const response = yield* request(`http://localhost/contacts/${contacts.ada.id}/notes`, {
+        headers: authHeaders(users.carol, tenants.acme),
+      });
+      const body = yield* Effect.promise(
+        () => response.json() as Promise<ReadonlyArray<ContactNote>>,
+      );
+
+      assert.strictEqual(response.status, 200);
+      assert.lengthOf(body, 2);
+    }),
+  );
+
+  it.effect("POST /contacts/:contactId/notes adds a note, 404 for an unknown contact", () =>
+    Effect.gen(function* () {
+      const init = {
+        method: "POST",
+        headers: {
+          ...authHeaders(users.carol, tenants.acme),
+          "content-type": "application/json",
+        },
+        body: encodeContactNoteInput({ body: "Call back on Friday." }),
+      };
+
+      const created = yield* request(`http://localhost/contacts/${contacts.grace.id}/notes`, init);
+      const unknown = yield* request(
+        `http://localhost/contacts/${contacts.adaAtGlobex.id}/notes`,
+        init,
+      );
+
+      assert.strictEqual(created.status, 201);
+      assert.strictEqual(unknown.status, 404);
+    }),
+  );
+
+  it.effect("PATCH a note: 403 for another member, 200 for its author", () =>
+    Effect.gen(function* () {
+      const url = `http://localhost/contacts/${contacts.ada.id}/notes/${contactNotes.bobOnAda.id}`;
+      const init = (user: { id: number }) => ({
+        method: "PATCH",
+        headers: { ...authHeaders(user, tenants.acme), "content-type": "application/json" },
+        body: encodeContactNoteInput({ body: "Renewal moved to April." }),
+      });
+
+      const refused = yield* request(url, init(users.carol));
+      const edited = yield* request(url, init(users.bob));
+
+      assert.strictEqual(refused.status, 403);
+      assert.strictEqual(edited.status, 200);
+    }),
+  );
+
+  it.effect("PATCH a note with a blank body responds with 400", () =>
+    Effect.gen(function* () {
+      const response = yield* request(
+        `http://localhost/contacts/${contacts.ada.id}/notes/${contactNotes.carolOnAda.id}`,
+        {
+          method: "PATCH",
+          headers: {
+            ...authHeaders(users.carol, tenants.acme),
+            "content-type": "application/json",
+          },
+          body: `{"body":"   "}`,
+        },
+      );
+
+      assert.strictEqual(response.status, 400);
+    }),
+  );
+
+  it.effect("DELETE a member's note as an admin responds with 204", () =>
+    Effect.gen(function* () {
+      const response = yield* request(
+        `http://localhost/contacts/${contacts.ada.id}/notes/${contactNotes.carolOnAda.id}`,
+        { method: "DELETE", headers: authHeaders(users.bob, tenants.acme) },
+      );
+
+      assert.strictEqual(response.status, 204);
     }),
   );
 });

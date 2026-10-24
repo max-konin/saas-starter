@@ -1,12 +1,19 @@
 import { assert, describe, it } from "@effect/vitest";
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
 import { DbLive, isUniqueViolation, type DbError } from "../../../shared/db/Db.ts";
 import { fixtures } from "../../../shared/db/fixtures.ts";
 import { useDatabase } from "../../../test/db.ts";
-import { deleteContact, insertContact, insertContactsSkippingDuplicates } from "./mutations.ts";
+import {
+  deleteContact,
+  deleteNote,
+  insertContact,
+  insertContactsSkippingDuplicates,
+  insertNote,
+  updateNoteBody,
+} from "./mutations.ts";
 import { listContactsPage } from "./queries.ts";
 
-const { contacts, tenants } = fixtures;
+const { contactNotes, contacts, tenants, users } = fixtures;
 
 useDatabase();
 
@@ -111,6 +118,52 @@ describe("contact mutations", () => {
       const removed = yield* deleteContact(tenants.globex.id, contacts.ada.id);
 
       assert.isFalse(removed);
+    }).pipe(Effect.provide(DbLive)),
+  );
+
+  it.effect("insertNote stores the note under its author", () =>
+    Effect.gen(function* () {
+      const note = yield* insertNote({
+        tenantId: tenants.acme.id,
+        contactId: contacts.grace.id,
+        authorId: users.carol.id,
+        body: "Met at the conference.",
+      });
+
+      assert.strictEqual(note.authorId, users.carol.id);
+      assert.strictEqual(note.authorName, users.carol.name);
+      assert.strictEqual(note.body, "Met at the conference.");
+    }).pipe(Effect.provide(DbLive)),
+  );
+
+  it.effect("updateNoteBody rewrites the body and moves updatedAt", () =>
+    Effect.gen(function* () {
+      const updated = yield* updateNoteBody(tenants.acme.id, contactNotes.carolOnAda.id, "Edited.");
+      const note = Option.getOrThrow(updated);
+
+      assert.strictEqual(note.body, "Edited.");
+      assert.strictEqual(note.authorName, users.carol.name);
+      assert.isAbove(note.updatedAt.getTime(), note.createdAt.getTime());
+    }).pipe(Effect.provide(DbLive)),
+  );
+
+  it.effect("updateNoteBody and deleteNote refuse a note of another tenant", () =>
+    Effect.gen(function* () {
+      const updated = yield* updateNoteBody(tenants.globex.id, contactNotes.carolOnAda.id, "x");
+      const deleted = yield* deleteNote(tenants.globex.id, contactNotes.carolOnAda.id);
+
+      assert.isTrue(Option.isNone(updated));
+      assert.isFalse(deleted);
+    }).pipe(Effect.provide(DbLive)),
+  );
+
+  it.effect("deleteNote reports whether a row was removed", () =>
+    Effect.gen(function* () {
+      const removed = yield* deleteNote(tenants.acme.id, contactNotes.carolOnAda.id);
+      const again = yield* deleteNote(tenants.acme.id, contactNotes.carolOnAda.id);
+
+      assert.isTrue(removed);
+      assert.isFalse(again);
     }).pipe(Effect.provide(DbLive)),
   );
 });

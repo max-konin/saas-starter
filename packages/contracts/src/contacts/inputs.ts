@@ -48,3 +48,12 @@ export const StartImportInput = Schema.Struct({
 export type StartImportInput = typeof StartImportInput.Type;
 
 export const ImportParams = Schema.Struct({ importId: IdFromString });
+
+// at least one visible character: a note of nothing but spaces is not a note
+export const NoteBody = Schema.String.check(Schema.isPattern(/\S/), Schema.isMaxLength(2000));
+
+export const ContactNoteInput = Schema.Struct({ body: NoteBody });
+
+export type ContactNoteInput = typeof ContactNoteInput.Type;
+
+export const NoteParams = Schema.Struct({ contactId: IdFromString, noteId: IdFromString });

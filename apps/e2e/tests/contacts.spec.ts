@@ -12,6 +12,17 @@ const seededContacts = {
 
 const rowFor = (page: Page, email: string) => page.getByRole("row").filter({ hasText: email });
 
+const deleteAda = (page: Page) =>
+  rowFor(page, seededContacts.ada).getByRole("button", { name: "Delete Ada Lovelace" });
+
+const openAdaNotes = async (page: Page) => {
+  await rowFor(page, seededContacts.ada)
+    .getByRole("button", { name: "Notes on Ada Lovelace" })
+    .click();
+
+  return page.getByRole("dialog");
+};
+
 test.describe("contacts", () => {
   test("lists the tenant's contacts, reached from the members page", async ({ page, actAs }) => {
     await actAs("alice");
@@ -136,18 +147,59 @@ test.describe("contacts", () => {
     await visit(page, contactsPath);
 
     // the API refuses a member's delete, so the console does not offer it
-    await expect(rowFor(page, seededContacts.ada).getByRole("button")).toBeDisabled();
+    await expect(deleteAda(page)).toBeDisabled();
 
     await actAs("bob");
     await reload(page);
 
     const written = nextWrite(page);
-    await rowFor(page, seededContacts.ada).getByRole("button").click();
+    await deleteAda(page).click();
     await written;
 
     await reload(page);
 
     await expect(rowFor(page, seededContacts.ada)).toHaveCount(0);
     await expect(rowFor(page, seededContacts.grace)).toBeVisible();
+  });
+
+  test("a note can be changed by its author or an admin, not by another member", async ({
+    page,
+    actAs,
+  }) => {
+    // the seeded notes on Ada: one by Carol (a member), one by Bob (an admin)
+    await actAs("carol");
+    await visit(page, contactsPath);
+
+    let drawer = await openAdaNotes(page);
+    const carolsNote = drawer.getByRole("article", { name: "Note by Carol" });
+    const bobsNote = drawer.getByRole("article", { name: "Note by Bob" });
+
+    // decided per note: the same viewer, two different answers
+    await expect(bobsNote.getByRole("button", { name: "Edit" })).toBeDisabled();
+    await expect(bobsNote.getByRole("button", { name: "Delete" })).toBeDisabled();
+
+    await carolsNote.getByRole("button", { name: "Edit" }).click();
+    await drawer.getByLabel("Edit note by Carol").fill("Prefers calls now.");
+
+    const edited = nextWrite(page);
+    await drawer.getByRole("button", { name: "Save" }).click();
+    await edited;
+
+    await expect(carolsNote).toContainText("Prefers calls now.");
+
+    await actAs("bob");
+    await reload(page);
+
+    drawer = await openAdaNotes(page);
+
+    const deleted = nextWrite(page);
+    await drawer
+      .getByRole("article", { name: "Note by Carol" })
+      .getByRole("button", { name: "Delete" })
+      .click();
+    await deleted;
+
+    await expect(drawer.getByRole("article", { name: "Note by Carol" })).toHaveCount(0);
+    await expect(drawer.getByRole("article", { name: "Note by Bob" })).toBeVisible();
   });
 });

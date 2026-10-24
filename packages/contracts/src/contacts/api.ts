@@ -7,13 +7,15 @@ import {
 } from "effect/unstable/httpapi";
 import { AuthMiddleware } from "../auth/middleware.ts";
 import {
+  ContactNoteInput,
   ContactParams,
   ContactsPageQuery,
   CreateContactInput,
   ImportParams,
+  NoteParams,
   StartImportInput,
 } from "./inputs.ts";
-import { Contact, ContactImport, ContactsPage } from "./models.ts";
+import { Contact, ContactImport, ContactNote, ContactsPage } from "./models.ts";
 
 /**
  * The tenant's contacts. Like the other tenant-scoped group, no path carries a
@@ -59,6 +61,33 @@ export const ContactsGroup = HttpApiGroup.make("contacts")
     HttpApiEndpoint.get("getImport", "/contact-imports/:importId", {
       params: ImportParams,
       success: ContactImport,
+      error: HttpApiError.NotFound,
+    }),
+    /**
+     * Notes on one contact, oldest first. 404 when the contact is not the
+     * tenant's. Editing and deleting a note is decided by the note itself —
+     * its author or an admin — so those two answer 403 to anybody else.
+     */
+    HttpApiEndpoint.get("listNotes", "/contacts/:contactId/notes", {
+      params: ContactParams,
+      success: Schema.Array(ContactNote),
+      error: HttpApiError.NotFound,
+    }),
+    HttpApiEndpoint.post("addNote", "/contacts/:contactId/notes", {
+      params: ContactParams,
+      payload: ContactNoteInput,
+      success: ContactNote.pipe(HttpApiSchema.status(201)),
+      error: HttpApiError.NotFound,
+    }),
+    HttpApiEndpoint.patch("editNote", "/contacts/:contactId/notes/:noteId", {
+      params: NoteParams,
+      payload: ContactNoteInput,
+      success: ContactNote,
+      error: HttpApiError.NotFound,
+    }),
+    HttpApiEndpoint.delete("deleteNote", "/contacts/:contactId/notes/:noteId", {
+      params: NoteParams,
+      success: HttpApiSchema.NoContent,
       error: HttpApiError.NotFound,
     }),
   )

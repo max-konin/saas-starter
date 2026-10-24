@@ -10,9 +10,16 @@ export type ContactsTableProps = {
   /** A mutation is in flight: every control holds still until it lands. */
   readonly pending: boolean;
   readonly onRemove: (contactId: number) => void;
+  readonly onOpenNotes: (contact: Contact) => void;
 };
 
-export function ContactsTable({ contacts, viewer, pending, onRemove }: ContactsTableProps) {
+export function ContactsTable({
+  contacts,
+  viewer,
+  pending,
+  onRemove,
+  onOpenNotes,
+}: ContactsTableProps) {
   // the same predicate the API enforces; here it only decides what to offer
   const canRemove = ContactsPolicy.canDelete(viewer) && !pending;
 
@@ -46,6 +53,7 @@ export function ContactsTable({ contacts, viewer, pending, onRemove }: ContactsT
             contact={contact}
             canRemove={canRemove}
             onRemove={() => onRemove(contact.id)}
+            onOpenNotes={() => onOpenNotes(contact)}
           />
         ))}
       </Table.Body>

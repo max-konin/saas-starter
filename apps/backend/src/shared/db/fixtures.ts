@@ -1,5 +1,6 @@
 import { DateTime, Option } from "effect";
 import type { ContactRow } from "../../modules/contacts/models/Contact.ts";
+import type { ContactNoteRow } from "../../modules/contacts/models/ContactNote.ts";
 import type { MembershipRow } from "../../modules/tenants/models/Membership.ts";
 import type { TenantRow } from "../../modules/tenants/models/Tenant.ts";
 import type { UserRow } from "../../modules/users/models/User.ts";
@@ -68,9 +69,32 @@ export const fixtures = {
       createdAt,
     },
   },
+  contactNotes: {
+    // two authors on one contact: a member's note an admin may still edit, and
+    // an admin's note the member may not
+    carolOnAda: {
+      id: 901,
+      tenantId: 901,
+      contactId: 901,
+      authorId: 903,
+      body: "Prefers email over calls.",
+      createdAt,
+      updatedAt: createdAt,
+    },
+    bobOnAda: {
+      id: 902,
+      tenantId: 901,
+      contactId: 901,
+      authorId: 902,
+      body: "Renewal is due in March.",
+      createdAt,
+      updatedAt: createdAt,
+    },
+  },
 } as const satisfies {
   users: Record<string, UserRow>;
   tenants: Record<string, TenantRow>;
   memberships: Record<string, MembershipRow>;
   contacts: Record<string, ContactRow>;
+  contactNotes: Record<string, ContactNoteRow>;
 };

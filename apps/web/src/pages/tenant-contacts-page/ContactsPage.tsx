@@ -1,12 +1,15 @@
 import { Alert, Card, Heading } from "@chakra-ui/react";
+import type { Contact } from "@repo/contracts/contacts/models";
 import { ContactsPolicy } from "@repo/policies/contacts/policies";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
+import { useState } from "react";
 import { PageHeader } from "../../components/PageHeader";
 import { TenantTabs } from "../../components/TenantTabs";
 import { contactsQueryOptions } from "../../modules/contacts/queries";
 import { membersQueryOptions } from "../../modules/tenants/queries";
 import { AddContactForm } from "./ui/AddContactForm";
+import { ContactNotesDrawer } from "./ui/ContactNotesDrawer";
 import { ContactsPagination } from "./ui/ContactsPagination";
 import { ContactsTable } from "./ui/ContactsTable";
 import { ImportPanel } from "./ui/ImportPanel";
@@ -31,6 +34,7 @@ function TenantContacts({ tenantId, page }: { tenantId: string; page: number }) 
   const { data: membership } = useSuspenseQuery(membersQueryOptions(tenantId));
   const mutations = useContactMutations(tenantId);
   const contactImport = useContactImport(tenantId);
+  const [notesFor, setNotesFor] = useState<Contact | null>(null);
 
   return (
     <>
@@ -59,6 +63,7 @@ function TenantContacts({ tenantId, page }: { tenantId: string; page: number }) 
             viewer={membership.viewer}
             pending={mutations.pending}
             onRemove={mutations.remove}
+            onOpenNotes={setNotesFor}
           />
           <ContactsPagination
             tenantId={tenantId}
@@ -96,6 +101,13 @@ function TenantContacts({ tenantId, page }: { tenantId: string; page: number }) 
           />
         </Card.Body>
       </Card.Root>
+
+      <ContactNotesDrawer
+        tenantId={tenantId}
+        contact={notesFor}
+        viewer={membership.viewer}
+        onClose={() => setNotesFor(null)}
+      />
     </>
   );
 }

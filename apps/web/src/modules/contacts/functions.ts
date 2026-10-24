@@ -1,5 +1,9 @@
 import { ApiClient } from "@repo/api-client/ApiClient";
-import { CreateContactInput, StartImportInput } from "@repo/contracts/contacts/inputs";
+import {
+  ContactNoteInput,
+  CreateContactInput,
+  StartImportInput,
+} from "@repo/contracts/contacts/inputs";
 import { Id, IdFromString } from "@repo/contracts/ids";
 import { createServerFn } from "@tanstack/react-start";
 import { Effect, Schema } from "effect";
@@ -32,6 +36,23 @@ const ContactInput = Schema.Struct({
 const StartImportData = Schema.Struct({
   tenantId: IdFromString,
   ...StartImportInput.fields,
+});
+
+const AddNoteData = Schema.Struct({
+  tenantId: IdFromString,
+  contactId: Id,
+  ...ContactNoteInput.fields,
+});
+
+const NoteInput = Schema.Struct({
+  tenantId: IdFromString,
+  contactId: Id,
+  noteId: Id,
+});
+
+const EditNoteData = Schema.Struct({
+  ...NoteInput.fields,
+  ...ContactNoteInput.fields,
 });
 
 const ImportInput = Schema.Struct({
@@ -125,5 +146,65 @@ export const getImport = createServerFn({ method: "GET" })
         return yield* client.contacts.getImport({ params: { importId: data.importId } });
       }),
       { name: "contacts.getImport", tenantId: data.tenantId },
+    ),
+  );
+
+export const getNotes = createServerFn({ method: "GET" })
+  .validator(validator(ContactInput))
+  .handler(({ data }) =>
+    runBackend(
+      Effect.gen(function* () {
+        const client = yield* ApiClient;
+
+        return yield* client.contacts.listNotes({ params: { contactId: data.contactId } });
+      }),
+      { name: "contacts.listNotes", tenantId: data.tenantId },
+    ),
+  );
+
+export const addNote = createServerFn({ method: "POST" })
+  .validator(validator(AddNoteData))
+  .handler(({ data }) =>
+    runBackend(
+      Effect.gen(function* () {
+        const client = yield* ApiClient;
+
+        return yield* client.contacts.addNote({
+          params: { contactId: data.contactId },
+          payload: { body: data.body },
+        });
+      }),
+      { name: "contacts.addNote", tenantId: data.tenantId },
+    ),
+  );
+
+export const editNote = createServerFn({ method: "POST" })
+  .validator(validator(EditNoteData))
+  .handler(({ data }) =>
+    runBackend(
+      Effect.gen(function* () {
+        const client = yield* ApiClient;
+
+        return yield* client.contacts.editNote({
+          params: { contactId: data.contactId, noteId: data.noteId },
+          payload: { body: data.body },
+        });
+      }),
+      { name: "contacts.editNote", tenantId: data.tenantId },
+    ),
+  );
+
+export const deleteNote = createServerFn({ method: "POST" })
+  .validator(validator(NoteInput))
+  .handler(({ data }) =>
+    runBackend(
+      Effect.gen(function* () {
+        const client = yield* ApiClient;
+
+        return yield* client.contacts.deleteNote({
+          params: { contactId: data.contactId, noteId: data.noteId },
+        });
+      }),
+      { name: "contacts.deleteNote", tenantId: data.tenantId },
     ),
   );

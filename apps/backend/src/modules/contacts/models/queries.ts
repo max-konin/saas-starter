@@ -1,9 +1,11 @@
 import { and, asc, count, desc, eq } from "drizzle-orm";
 import { Effect, Option } from "effect";
 import { Db } from "../../../shared/db/Db.ts";
+import { users } from "../../users/models/schema.ts";
 import { toContact } from "./Contact.ts";
 import { toContactImport } from "./ContactImport.ts";
-import { contactImports, contacts } from "./schema.ts";
+import { toContactNote } from "./ContactNote.ts";
+import { contactImports, contactNotes, contacts } from "./schema.ts";
 
 /**
  * One page of the tenant's contacts, plus how many there are in total — the
@@ -95,4 +97,49 @@ export const findContact = (tenantId: number, contactId: number) =>
     );
 
     return Option.fromNullishOr(rows[0]);
+  });
+
+/** A contact's notes, oldest first, each with its author's name. */
+export const listContactNotes = (tenantId: number, contactId: number) =>
+  Effect.gen(function* () {
+    const db = yield* Db;
+
+    const rows = yield* db.use((client) =>
+      client
+        .select({ note: contactNotes, authorName: users.name })
+        .from(contactNotes)
+        .innerJoin(users, eq(users.id, contactNotes.authorId))
+        .where(and(eq(contactNotes.tenantId, tenantId), eq(contactNotes.contactId, contactId)))
+        .orderBy(asc(contactNotes.id)),
+    );
+
+    return rows.map((row) => toContactNote(row.note, row.authorName));
+  });
+
+/**
+ * Scoped by tenant and by contact: a note id is only found under the contact it
+ * was written on, so a mismatched path is a 404 rather than a quiet success.
+ */
+export const findNote = (tenantId: number, contactId: number, noteId: number) =>
+  Effect.gen(function* () {
+    const db = yield* Db;
+
+    const rows = yield* db.use((client) =>
+      client
+        .select({ note: contactNotes, authorName: users.name })
+        .from(contactNotes)
+        .innerJoin(users, eq(users.id, contactNotes.authorId))
+        .where(
+          and(
+            eq(contactNotes.tenantId, tenantId),
+            eq(contactNotes.contactId, contactId),
+            eq(contactNotes.id, noteId),
+          ),
+        )
+        .limit(1),
+    );
+
+    return Option.fromNullishOr(rows[0]).pipe(
+      Option.map((row) => toContactNote(row.note, row.authorName)),
+    );
   });

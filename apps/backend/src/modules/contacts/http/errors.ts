@@ -2,13 +2,20 @@ import { Effect } from "effect";
 import { HttpApiError } from "effect/unstable/httpapi";
 import type { NotPermitted } from "../../../shared/auth/errors.ts";
 import type { DbError } from "../../../shared/db/Db.ts";
-import type { ContactEmailTaken, ContactNotFound, ImportNotFound, InvalidCsv } from "../errors.ts";
+import type {
+  ContactEmailTaken,
+  ContactNotFound,
+  ImportNotFound,
+  InvalidCsv,
+  NoteNotFound,
+} from "../errors.ts";
 
 type ModuleError =
   | NotPermitted
   | ContactEmailTaken
   | ContactNotFound
   | ImportNotFound
+  | NoteNotFound
   | InvalidCsv
   | DbError;
 
@@ -22,6 +29,7 @@ const contractErrors = {
   ContactEmailTaken: () => new HttpApiError.Conflict(),
   ContactNotFound: () => new HttpApiError.NotFound(),
   ImportNotFound: () => new HttpApiError.NotFound(),
+  NoteNotFound: () => new HttpApiError.NotFound(),
   // the upload itself is unusable, which is the caller's mistake to fix
   InvalidCsv: () => new HttpApiError.BadRequest(),
 } as const satisfies Record<Exclude<ModuleError, DbError>["_tag"], () => unknown>;

@@ -83,3 +83,20 @@ export const ContactImport = Schema.Struct({
 });
 
 export type ContactImport = typeof ContactImport.Type;
+
+/**
+ * A member's remark about a contact. `authorId` is what the edit and delete
+ * rules read, so it travels with the note: the console decides what to offer
+ * from the same field the API decides what to refuse.
+ */
+export const ContactNote = Schema.Struct({
+  id: Schema.Int,
+  contactId: Schema.Int,
+  authorId: Schema.Int,
+  authorName: Schema.NullOr(Schema.String),
+  body: Schema.NonEmptyString,
+  createdAt: Schema.DateFromString,
+  updatedAt: Schema.DateFromString,
+});
+
+export type ContactNote = typeof ContactNote.Type;

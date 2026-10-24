@@ -9,6 +9,8 @@ export class ContactEmailTaken extends Data.TaggedError("ContactEmailTaken")<{}>
 
 export class ContactNotFound extends Data.TaggedError("ContactNotFound")<{}> {}
 
+export class NoteNotFound extends Data.TaggedError("NoteNotFound")<{}> {}
+
 export class ImportNotFound extends Data.TaggedError("ImportNotFound")<{}> {}
 
 /**

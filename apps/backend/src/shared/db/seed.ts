@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { Effect } from "effect";
-import { contacts } from "../../modules/contacts/models/schema.ts";
+import { contactNotes, contacts } from "../../modules/contacts/models/schema.ts";
 import { memberships, tenants } from "../../modules/tenants/models/schema.ts";
 import { users } from "../../modules/users/models/schema.ts";
 import { Db } from "./Db.ts";
@@ -19,7 +19,7 @@ export const seedDatabase = Effect.gen(function* () {
   yield* db
     .use((client) =>
       client.execute(
-        sql`TRUNCATE TABLE jobs, contact_imports, contacts, memberships, tenants, users RESTART IDENTITY CASCADE`,
+        sql`TRUNCATE TABLE jobs, contact_imports, contact_notes, contacts, memberships, tenants, users RESTART IDENTITY CASCADE`,
       ),
     )
     .pipe(Effect.asVoid);
@@ -45,6 +45,14 @@ export const seedDatabase = Effect.gen(function* () {
   yield* db
     .use((client) =>
       client.insert(contacts).overridingSystemValue().values(Object.values(fixtures.contacts)),
+    )
+    .pipe(Effect.asVoid);
+  yield* db
+    .use((client) =>
+      client
+        .insert(contactNotes)
+        .overridingSystemValue()
+        .values(Object.values(fixtures.contactNotes)),
     )
     .pipe(Effect.asVoid);
 });

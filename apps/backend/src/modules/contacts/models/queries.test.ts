@@ -4,9 +4,9 @@ import { DbLive } from "../../../shared/db/Db.ts";
 import { fixtures } from "../../../shared/db/fixtures.ts";
 import { useDatabase } from "../../../test/db.ts";
 import { insertContact } from "./mutations.ts";
-import { findContact, listContactsPage } from "./queries.ts";
+import { findContact, findNote, listContactNotes, listContactsPage } from "./queries.ts";
 
-const { contacts, tenants } = fixtures;
+const { contactNotes, contacts, tenants, users } = fixtures;
 
 useDatabase();
 
@@ -93,6 +93,48 @@ describe("contact queries", () => {
 
       assert.strictEqual(first.total, 4);
       assert.lengthOf(found, 1);
+    }).pipe(Effect.provide(DbLive)),
+  );
+
+  it.effect("listContactNotes returns the contact's notes oldest first, with author names", () =>
+    Effect.gen(function* () {
+      const notes = yield* listContactNotes(tenants.acme.id, contacts.ada.id);
+
+      assert.deepStrictEqual(
+        notes.map((note) => [note.id, note.authorName]),
+        [
+          [contactNotes.carolOnAda.id, users.carol.name],
+          [contactNotes.bobOnAda.id, users.bob.name],
+        ],
+      );
+    }).pipe(Effect.provide(DbLive)),
+  );
+
+  it.effect("listContactNotes sees nothing through another tenant", () =>
+    Effect.gen(function* () {
+      const notes = yield* listContactNotes(tenants.globex.id, contacts.ada.id);
+
+      assert.lengthOf(notes, 0);
+    }).pipe(Effect.provide(DbLive)),
+  );
+
+  it.effect("findNote finds a note only under its own contact and tenant", () =>
+    Effect.gen(function* () {
+      const found = yield* findNote(tenants.acme.id, contacts.ada.id, contactNotes.carolOnAda.id);
+      const otherContact = yield* findNote(
+        tenants.acme.id,
+        contacts.grace.id,
+        contactNotes.carolOnAda.id,
+      );
+      const otherTenant = yield* findNote(
+        tenants.globex.id,
+        contacts.ada.id,
+        contactNotes.carolOnAda.id,
+      );
+
+      assert.strictEqual(Option.getOrThrow(found).authorId, users.carol.id);
+      assert.isTrue(Option.isNone(otherContact));
+      assert.isTrue(Option.isNone(otherTenant));
     }).pipe(Effect.provide(DbLive)),
   );
 });

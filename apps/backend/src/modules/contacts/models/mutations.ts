@@ -1,15 +1,17 @@
 import type { ImportRowError } from "@repo/contracts/contacts/models";
-import { and, eq, sql } from "drizzle-orm";
-import { Effect } from "effect";
+import { and, eq, getTableColumns, sql } from "drizzle-orm";
+import { Effect, Option } from "effect";
 import { Db } from "../../../shared/db/Db.ts";
+import { users } from "../../users/models/schema.ts";
 import { toContact, type ContactRow, type NewContact } from "./Contact.ts";
+import { toContactNote, type NewContactNote } from "./ContactNote.ts";
 import {
   storedErrorLimit,
   toContactImport,
   type ContactImportRow,
   type NewContactImport,
 } from "./ContactImport.ts";
-import { contactImports, contacts } from "./schema.ts";
+import { contactImports, contactNotes, contacts } from "./schema.ts";
 
 export const insertContact = (input: NewContact) =>
   Effect.gen(function* () {
@@ -146,6 +148,64 @@ export const deleteContact = (tenantId: number, contactId: number) =>
         .delete(contacts)
         .where(and(eq(contacts.tenantId, tenantId), eq(contacts.id, contactId)))
         .returning({ id: contacts.id }),
+    );
+
+    return rows.length > 0;
+  });
+
+// The author's name rides along in RETURNING, so a write answers with the wire
+// model in the same statement.
+const returningNote = {
+  ...getTableColumns(contactNotes),
+  authorName: sql<
+    string | null
+  >`(select ${users.name} from ${users} where ${users.id} = ${contactNotes.authorId})`,
+};
+
+export const insertNote = (input: NewContactNote) =>
+  Effect.gen(function* () {
+    const db = yield* Db;
+    const rows = yield* db.use((client) =>
+      client.insert(contactNotes).values(input).returning(returningNote),
+    );
+
+    const row = rows[0];
+
+    if (row === undefined) {
+      return yield* Effect.die("insert returned no rows");
+    }
+
+    return toContactNote(row, row.authorName);
+  });
+
+/** None when there is no such note in the tenant — it may be gone by now. */
+export const updateNoteBody = (tenantId: number, noteId: number, body: string) =>
+  Effect.gen(function* () {
+    const db = yield* Db;
+
+    const rows = yield* db.use((client) =>
+      client
+        .update(contactNotes)
+        .set({ body, updatedAt: sql`now()` })
+        .where(and(eq(contactNotes.tenantId, tenantId), eq(contactNotes.id, noteId)))
+        .returning(returningNote),
+    );
+
+    return Option.fromNullishOr(rows[0]).pipe(
+      Option.map((row) => toContactNote(row, row.authorName)),
+    );
+  });
+
+/** Reports whether a row was actually deleted, so a caller can tell a no-op. */
+export const deleteNote = (tenantId: number, noteId: number) =>
+  Effect.gen(function* () {
+    const db = yield* Db;
+
+    const rows = yield* db.use((client) =>
+      client
+        .delete(contactNotes)
+        .where(and(eq(contactNotes.tenantId, tenantId), eq(contactNotes.id, noteId)))
+        .returning({ id: contactNotes.id }),
     );
 
     return rows.length > 0;

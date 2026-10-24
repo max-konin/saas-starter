@@ -80,3 +80,26 @@ export const contactImports = pgTable(
   },
   (table) => [index("contact_imports_tenant_id_id_idx").on(table.tenantId, table.id)],
 );
+
+export const contactNotes = pgTable(
+  "contact_notes",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    // denormalised from the contact so every query scopes by tenant the same way
+    tenantId: bigint("tenant_id", { mode: "number" })
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    contactId: bigint("contact_id", { mode: "number" })
+      .notNull()
+      .references(() => contacts.id, { onDelete: "cascade" }),
+    /** Who wrote it — the field the edit and delete rules are decided on. */
+    authorId: bigint("author_id", { mode: "number" })
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  // serves the per-contact listing, which orders by id
+  (table) => [index("contact_notes_contact_id_id_idx").on(table.contactId, table.id)],
+);

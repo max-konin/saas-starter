@@ -1,6 +1,6 @@
 import { isSettled } from "@repo/contracts/contacts/models";
 import { queryOptions } from "@tanstack/react-query";
-import { getContacts, getImport, getImports } from "./functions";
+import { getContacts, getImport, getImports, getNotes } from "./functions";
 
 /**
  * Keys for the contacts context, hierarchical like the tenants ones: a write
@@ -19,6 +19,18 @@ export const contactsQueryOptions = (tenantId: string, page: number) =>
   });
 
 export type ContactsData = Awaited<ReturnType<typeof getContacts>>;
+
+export const noteKeys = {
+  all: (tenantId: string, contactId: number) =>
+    [...contactKeys.all(tenantId), contactId, "notes"] as const,
+} as const;
+
+/** Fetched when a contact's notes are opened, not with the page. */
+export const notesQueryOptions = (tenantId: string, contactId: number) =>
+  queryOptions({
+    queryKey: noteKeys.all(tenantId, contactId),
+    queryFn: () => getNotes({ data: { tenantId, contactId } }),
+  });
 
 export const importKeys = {
   all: (tenantId: string) => [...contactKeys.all(tenantId), "imports"] as const,

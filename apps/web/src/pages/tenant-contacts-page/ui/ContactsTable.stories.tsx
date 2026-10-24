@@ -31,6 +31,7 @@ const meta = {
     viewer: { userId: 901, role: "owner" },
     pending: false,
     onRemove: () => {},
+    onOpenNotes: () => {},
   },
 } satisfies Meta<typeof ContactsTable>;
 
