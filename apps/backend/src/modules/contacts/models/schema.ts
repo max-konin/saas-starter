@@ -11,8 +11,8 @@ import {
   unique,
   varchar,
 } from "drizzle-orm/pg-core";
-import { users } from "../../users/models/schema.ts";
-import { tenants } from "../../tenants/models/schema.ts";
+import { users } from "../../users/index.ts";
+import { tenants } from "../../tenants/index.ts";
 
 export const contacts = pgTable(
   "contacts",

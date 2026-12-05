@@ -14,6 +14,11 @@ import { apiPort, backendDir, databaseUrl, webDir, webPort } from "./tests/suppo
  * The database is reset in the API server's own command — chained before the
  * server, because Playwright starts `webServer` entries before `globalSetup`
  * runs, and the API must boot against a database that already has the schema.
+ *
+ * Coverage is the console's client code only, as the browser ran it — what a
+ * user's path through the app exercised. Server code is measured by the
+ * backend's own tests, not here. The fixture in tests/support/test.ts collects
+ * it per test; monocart-reporter merges it and maps it back to the sources.
  */
 export default defineConfig({
   testDir: "./tests",
@@ -22,7 +27,41 @@ export default defineConfig({
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? "list" : [["list"], ["html", { open: "never" }]],
+  reporter: [
+    ["list"],
+    ...(process.env.CI ? [] : [["html", { open: "never" }] as const]),
+    [
+      "monocart-reporter",
+      {
+        name: "e2e",
+        outputFile: "./monocart-report/index.html",
+        coverage: {
+          name: "E2E — console code run in the browser",
+          outputDir: "./coverage",
+          entryFilter: (entry: { url: string }) => new URL(entry.url).pathname.startsWith("/src/"),
+          // Vite's source maps name only the file, so the path comes from the
+          // URL it was served at (unloaded files come in as web/src/…); a route's
+          // split-off component is the route file.
+          sourcePath: (filePath: string, { distFile }: { distFile?: string }) =>
+            (distFile ?? filePath)
+              .replace(/^(localhost-\d+|web)\//, "apps/web/")
+              .replace(/-tsr-split=.*$/, ""),
+          sourceFilter: (sourcePath: string) =>
+            sourcePath.startsWith("apps/web/src/") &&
+            // *.server.ts never reaches the browser, so it is never uncovered here
+            !/(\.stories\.tsx|\.test\.tsx?|\.server\.ts|routeTree\.gen\.ts)$/.test(sourcePath),
+          // Files no test loaded count as uncovered rather than not existing.
+          all: { dir: "../web/src" },
+          reports: [
+            "console-summary",
+            "markdown-summary",
+            "markdown-details",
+            ["v8", { inline: true }],
+          ],
+        },
+      },
+    ],
+  ],
   use: {
     baseURL: `http://localhost:${webPort}`,
     trace: "retain-on-failure",

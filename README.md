@@ -56,6 +56,15 @@ click and the work it caused appear on one trace.
   [Oxfmt](https://oxc.rs/docs/guide/usage/formatter) for formatting
 - [Vitest](https://vitest.dev) for unit and integration tests (`bun run test`),
   Playwright for end-to-end tests (`bun run test:e2e`)
+- [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) for architecture
+  rules (`.dependency-cruiser.cjs`, `bun run check:architecture`)
+- `bun run verify` runs every check above except e2e — the one command to run
+  before pushing. CI runs it, then the e2e suite
+- Coverage, measured on every run and posted to pull requests, informational
+  only: Vitest (istanbul — the tests run on Bun, which has no V8) for the backend
+  and policies, and in e2e the console's client code as the browser ran it
+  (`page.coverage` + monocart-reporter). Server code is measured by the backend's
+  own tests, not by e2e
 - Dependency versions live in the workspace `catalog` in `package.json`; internal
   packages reference each other with `workspace:*`
 

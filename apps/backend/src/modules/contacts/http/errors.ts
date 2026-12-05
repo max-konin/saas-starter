@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { HttpApiError } from "effect/unstable/httpapi";
+import { HttpApiError } from "effect/http-api";
 import type { NotPermitted } from "../../../shared/auth/errors.ts";
 import type { DbError } from "../../../shared/db/Db.ts";
 import type {

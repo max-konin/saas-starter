@@ -6,7 +6,7 @@ import {
 } from "@repo/contracts/contacts/inputs";
 import type { ContactImport, ContactNote, ContactsPage } from "@repo/contracts/contacts/models";
 import { Effect, Schema } from "effect";
-import { fixtures } from "../../../shared/db/fixtures.ts";
+import { fixtures } from "../../../db/fixtures.ts";
 import { useDatabase } from "../../../test/db.ts";
 import { makeWebHandler } from "../../../test/http.ts";
 
@@ -21,6 +21,12 @@ const encodeStartImportInput = Schema.encodeSync(Schema.fromJsonString(StartImpo
 const authHeaders = (user: { id: number }, tenant: { id: number }) => ({
   "x-user-id": String(user.id),
   "x-tenant-id": String(tenant.id),
+});
+
+const editNoteRequest = (user: { id: number }) => ({
+  method: "PATCH",
+  headers: { ...authHeaders(user, tenants.acme), "content-type": "application/json" },
+  body: encodeContactNoteInput({ body: "Renewal moved to April." }),
 });
 
 useDatabase();
@@ -327,14 +333,9 @@ describe("contacts module", () => {
   it.effect("PATCH a note: 403 for another member, 200 for its author", () =>
     Effect.gen(function* () {
       const url = `http://localhost/contacts/${contacts.ada.id}/notes/${contactNotes.bobOnAda.id}`;
-      const init = (user: { id: number }) => ({
-        method: "PATCH",
-        headers: { ...authHeaders(user, tenants.acme), "content-type": "application/json" },
-        body: encodeContactNoteInput({ body: "Renewal moved to April." }),
-      });
 
-      const refused = yield* request(url, init(users.carol));
-      const edited = yield* request(url, init(users.bob));
+      const refused = yield* request(url, editNoteRequest(users.carol));
+      const edited = yield* request(url, editNoteRequest(users.bob));
 
       assert.strictEqual(refused.status, 403);
       assert.strictEqual(edited.status, 200);

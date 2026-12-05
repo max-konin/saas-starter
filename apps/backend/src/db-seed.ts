@@ -1,8 +1,8 @@
 import { BunRuntime } from "@effect/platform-bun";
 import { Config, Console, Effect } from "effect";
 import { DbLive } from "./shared/db/Db.ts";
-import { fixtures } from "./shared/db/fixtures.ts";
-import { seedDatabase } from "./shared/db/seed.ts";
+import { fixtures } from "./db/fixtures.ts";
+import { seedDatabase } from "./db/seed.ts";
 
 const counts = {
   users: Object.keys(fixtures.users).length,
@@ -12,7 +12,7 @@ const counts = {
 
 const program = Effect.gen(function* () {
   // The seed truncates before it inserts, so refuse to point it at production.
-  const environment = yield* Config.string("NODE_ENV").pipe(Config.withDefault("development"));
+  const environment = yield* Config.String("NODE_ENV").pipe(Config.withDefault("development"));
 
   if (environment === "production") {
     return yield* Effect.die("db:seed truncates tables and will not run with NODE_ENV=production");

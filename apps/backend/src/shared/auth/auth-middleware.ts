@@ -2,8 +2,8 @@ import { AuthContext, type AuthContextData } from "@repo/contracts/auth/AuthCont
 import { Identity } from "@repo/contracts/auth/Identity";
 import { AuthMiddleware, IdentityMiddleware } from "@repo/contracts/auth/middleware";
 import { Context, Effect, Layer, Option } from "effect";
-import { Headers, HttpServerRequest } from "effect/unstable/http";
-import { HttpApiError } from "effect/unstable/httpapi";
+import { Headers, HttpServerRequest } from "effect/http";
+import { HttpApiError } from "effect/http-api";
 import type { DbError } from "../db/Db.ts";
 
 export class MembershipLookup extends Context.Service<

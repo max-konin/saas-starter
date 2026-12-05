@@ -1,7 +1,7 @@
 import { Api } from "@repo/contracts/api";
 import { Identity } from "@repo/contracts/auth/Identity";
 import { Effect, Layer } from "effect";
-import { HttpApiBuilder } from "effect/unstable/httpapi";
+import { HttpApiBuilder } from "effect/http-api";
 import { listTenantsFor } from "../models/queries.ts";
 import { addMember } from "../use-cases/add-member.ts";
 import { changeMemberRole } from "../use-cases/change-member-role.ts";

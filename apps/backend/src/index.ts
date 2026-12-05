@@ -1,7 +1,7 @@
 import { BunHttpServer, BunRuntime } from "@effect/platform-bun";
 import { telemetryLayer } from "@repo/observability/telemetry";
 import { Config, Effect, Layer } from "effect";
-import { HttpRouter } from "effect/unstable/http";
+import { HttpRouter } from "effect/http";
 import { AppRoutes } from "./app.ts";
 import { jobHandlers } from "./job-handlers.ts";
 import { layerJobRunner } from "./modules/jobs/runner.ts";
@@ -11,7 +11,7 @@ import { DbLive } from "./shared/db/Db.ts";
 // instance beside a development one.
 const ServerLive = Layer.unwrap(
   Effect.gen(function* () {
-    const port = yield* Config.port("PORT").pipe(Config.withDefault(3001));
+    const port = yield* Config.Port("PORT").pipe(Config.withDefault(3001));
 
     return BunHttpServer.layerServer({ port });
   }),
@@ -25,7 +25,7 @@ const ServerLive = Layer.unwrap(
  */
 const WorkerLive = Layer.unwrap(
   Effect.gen(function* () {
-    const inline = yield* Config.boolean("INLINE_WORKER").pipe(Config.withDefault(true));
+    const inline = yield* Config.Boolean("INLINE_WORKER").pipe(Config.withDefault(true));
 
     return inline ? layerJobRunner(jobHandlers) : Layer.empty;
   }),

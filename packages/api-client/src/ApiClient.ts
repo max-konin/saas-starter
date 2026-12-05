@@ -1,7 +1,7 @@
 import { Api } from "@repo/contracts/api";
 import { Context, Effect, Layer } from "effect";
-import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/unstable/http";
-import { HttpApiClient } from "effect/unstable/httpapi";
+import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
+import { HttpApiClient } from "effect/http-api";
 
 /**
  * The client is derived from the contract, not written by hand: paths, methods,

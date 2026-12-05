@@ -1,4 +1,5 @@
 import { test as base, type Page } from "@playwright/test";
+import { addCoverageReport } from "monocart-reporter";
 import { seedDatabase } from "./database.ts";
 import { webPort } from "./environment.ts";
 
@@ -27,6 +28,8 @@ export const test = base.extend<{
   actAs: (person: PersonName) => Promise<void>;
   /** Every test drives the real API, so every test starts from the fixtures. */
   seededDatabase: void;
+  /** What the console's code ran in the browser, for the coverage report. */
+  clientCoverage: void;
 }>({
   actAs: async ({ context }, use) => {
     await use(async (person) => {
@@ -54,6 +57,16 @@ export const test = base.extend<{
     async ({}, use) => {
       await seedDatabase();
       await use();
+    },
+    { auto: true },
+  ],
+
+  // Not reset on navigation, so a test that reloads keeps what ran before.
+  clientCoverage: [
+    async ({ page }, use, testInfo) => {
+      await page.coverage.startJSCoverage({ resetOnNavigation: false });
+      await use();
+      await addCoverageReport(await page.coverage.stopJSCoverage(), testInfo);
     },
     { auto: true },
   ],

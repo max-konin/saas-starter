@@ -1,8 +1,8 @@
 import { BunRuntime } from "@effect/platform-bun";
 import { Config, Console, Effect, Redacted } from "effect";
 import { DbLive } from "./shared/db/Db.ts";
-import { prepareDatabase } from "./shared/db/prepare.ts";
-import { seedDatabase } from "./shared/db/seed.ts";
+import { prepareDatabase } from "./db/prepare.ts";
+import { seedDatabase } from "./db/seed.ts";
 
 /**
  * Creates the database in DATABASE_URL if it is missing, recreates its schema
@@ -10,13 +10,13 @@ import { seedDatabase } from "./shared/db/seed.ts";
  * rely on without a migration history.
  */
 const program = Effect.gen(function* () {
-  const environment = yield* Config.string("NODE_ENV").pipe(Config.withDefault("development"));
+  const environment = yield* Config.String("NODE_ENV").pipe(Config.withDefault("development"));
 
   if (environment === "production") {
     return yield* Effect.die("db:reset drops the schema and will not run with NODE_ENV=production");
   }
 
-  const url = yield* Config.redacted("DATABASE_URL");
+  const url = yield* Config.Redacted("DATABASE_URL");
 
   yield* Console.log("Resetting: recreating the schema…");
   yield* prepareDatabase(Redacted.value(url));

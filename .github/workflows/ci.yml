@@ -1,0 +1,103 @@
+# The same `bun run verify` a developer — or an agent — runs locally, then the
+# end-to-end suite. Both measure coverage, and on a pull request each result is
+# posted as a comment. The numbers inform; no threshold fails the build.
+#
+# Make the `verify` job a required status check on main (Settings → Rules →
+# Rulesets), or it only reports and blocks nothing.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write # coverage comments
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # tests derive one database per vitest worker from this URL
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/saas_starter_dev
+      E2E_DATABASE_URL: postgres://postgres:postgres@localhost:5432/saas_starter_e2e
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+
+      # Playwright and its coverage reporter run on Node (22.15 or later)
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - run: bun install --frozen-lockfile
+
+      - run: bun run verify
+
+      - name: Unit coverage — backend
+        if: ${{ !cancelled() && hashFiles('apps/backend/coverage/coverage-summary.json') != '' }}
+        uses: davelosert/vitest-coverage-report-action@v2
+        with:
+          name: backend
+          working-directory: apps/backend
+
+      - name: Unit coverage — policies
+        if: ${{ !cancelled() && hashFiles('packages/policies/coverage/coverage-summary.json') != '' }}
+        uses: davelosert/vitest-coverage-report-action@v2
+        with:
+          name: policies
+          working-directory: packages/policies
+
+      - name: Install Chromium
+        working-directory: apps/e2e
+        run: bunx playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        working-directory: apps/e2e
+        run: bunx playwright test
+
+      - name: E2E coverage — job summary
+        if: ${{ !cancelled() && hashFiles('apps/e2e/coverage/coverage-summary.md') != '' }}
+        run: cat apps/e2e/coverage/coverage-summary.md apps/e2e/coverage/coverage-details.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: E2E coverage — pull request comment
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && hashFiles('apps/e2e/coverage/coverage-summary.md') != '' }}
+        uses: marocchino/sticky-pull-request-comment@v3.0.5
+        with:
+          header: e2e-coverage
+          path: apps/e2e/coverage/coverage-summary.md
+
+      - name: E2E reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-reports
+          path: |
+            apps/e2e/coverage
+            apps/e2e/monocart-report
+            apps/e2e/test-results

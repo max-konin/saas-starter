@@ -43,7 +43,6 @@ export function getRouter() {
   });
 
   setupRouterSsrQueryIntegration({ router, queryClient });
-  silenceQueryStreamEndError(router);
 
   return router;
 }
@@ -52,58 +51,4 @@ declare module "@tanstack/react-router" {
   interface Register {
     router: ReturnType<typeof getRouter>;
   }
-}
-
-/** An empty dehydrated cache — hydrating it changes nothing. */
-const emptyDehydratedState = { queries: [], mutations: [] };
-
-/**
- * Workaround for @tanstack/router-ssr-query-core (1.169.1, current): its
- * client-side hydrate loop calls `hydrate(client, value)` *before* checking the
- * stream's `done` flag, so the final read — `{ done: true, value: undefined }` —
- * throws "Cannot read properties of undefined (reading 'mutations')" and is
- * logged as an error on every single page load.
- *
- * Everything is hydrated by then, so the only damage is the noise. Handing the
- * loop an empty state on `done` keeps the console honest. Delete this once the
- * upstream loop checks `done` first.
- */
-function silenceQueryStreamEndError(router: {
-  options: { hydrate?: (dehydrated: never) => unknown };
-}) {
-  const hydrate = router.options.hydrate as
-    | ((dehydrated: { readonly queryStream?: unknown }) => unknown)
-    | undefined;
-
-  if (!hydrate) {
-    return;
-  }
-
-  const patched = (dehydrated: { readonly queryStream?: ReadableStream }) => {
-    const stream = dehydrated.queryStream;
-
-    if (!stream) {
-      return hydrate(dehydrated);
-    }
-
-    return hydrate({
-      ...dehydrated,
-      queryStream: {
-        getReader: () => {
-          const reader = stream.getReader();
-
-          return {
-            read: () =>
-              reader
-                .read()
-                .then((result) =>
-                  result.done ? { done: true, value: emptyDehydratedState } : result,
-                ),
-          };
-        },
-      },
-    });
-  };
-
-  router.options.hydrate = patched as unknown as (dehydrated: never) => unknown;
 }

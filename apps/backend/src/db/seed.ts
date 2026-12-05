@@ -1,9 +1,9 @@
 import { sql } from "drizzle-orm";
 import { Effect } from "effect";
-import { contactNotes, contacts } from "../../modules/contacts/models/schema.ts";
-import { memberships, tenants } from "../../modules/tenants/models/schema.ts";
-import { users } from "../../modules/users/models/schema.ts";
-import { Db } from "./Db.ts";
+import { contactNotes, contacts } from "../modules/contacts/models/schema.ts";
+import { memberships, tenants } from "../modules/tenants/models/schema.ts";
+import { users } from "../modules/users/models/schema.ts";
+import { Db } from "../shared/db/Db.ts";
 import { fixtures } from "./fixtures.ts";
 
 /**

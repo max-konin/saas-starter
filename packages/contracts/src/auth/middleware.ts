@@ -1,4 +1,4 @@
-import { HttpApiError, HttpApiMiddleware } from "effect/unstable/httpapi";
+import { HttpApiError, HttpApiMiddleware } from "effect/http-api";
 import { AuthContext } from "./AuthContext.ts";
 import { Identity } from "./Identity.ts";
 

@@ -8,7 +8,9 @@ export function RouteError({ error }: ErrorComponentProps) {
     <EmptyState.Root>
       <EmptyState.Content>
         <EmptyState.Title>Something went wrong</EmptyState.Title>
-        <EmptyState.Description>{error.message}</EmptyState.Description>
+        <EmptyState.Description>
+          {error instanceof Error ? error.message : String(error)}
+        </EmptyState.Description>
         <Stack pt="2">
           {/* reset() only clears the boundary; invalidate() re-runs the loader */}
           <Button variant="outline" onClick={() => router.invalidate()}>

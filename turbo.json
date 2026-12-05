@@ -9,7 +9,8 @@
     },
     "lint": {},
     "test": {
-      "env": ["DATABASE_URL", "LOG_FORMAT", "LOG_LEVEL", "LOG_SQL_PARAMS"]
+      "env": ["DATABASE_URL", "LOG_FORMAT", "LOG_LEVEL", "LOG_SQL_PARAMS"],
+      "outputs": ["coverage/**"]
     },
     "test:e2e": {
       "cache": false

@@ -2,7 +2,7 @@ import { assert, describe, it } from "@effect/vitest";
 import { Identity } from "@repo/contracts/auth/Identity";
 import { Effect, Layer, Option } from "effect";
 import { DbLive } from "../../../shared/db/Db.ts";
-import { fixtures } from "../../../shared/db/fixtures.ts";
+import { fixtures } from "../../../db/fixtures.ts";
 import { useDatabase } from "../../../test/db.ts";
 import { TenantSlugTaken } from "../errors.ts";
 import { findMembership, listTenantsFor } from "../models/queries.ts";

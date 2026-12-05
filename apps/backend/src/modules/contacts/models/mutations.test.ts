@@ -1,7 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
 import { Effect, Option } from "effect";
 import { DbLive, isUniqueViolation, type DbError } from "../../../shared/db/Db.ts";
-import { fixtures } from "../../../shared/db/fixtures.ts";
+import { fixtures } from "../../../db/fixtures.ts";
 import { useDatabase } from "../../../test/db.ts";
 import {
   deleteContact,

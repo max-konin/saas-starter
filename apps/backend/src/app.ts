@@ -1,7 +1,7 @@
 import { BunHttpServer } from "@effect/platform-bun";
 import { Api } from "@repo/contracts/api";
 import { Layer } from "effect";
-import { HttpApiBuilder } from "effect/unstable/httpapi";
+import { HttpApiBuilder } from "effect/http-api";
 import { ContactsApiLive } from "./modules/contacts/http/handlers.ts";
 import { TenantsApiLive } from "./modules/tenants/http/handlers.ts";
 import { MembershipLookupLive } from "./modules/tenants/membership-lookup.ts";

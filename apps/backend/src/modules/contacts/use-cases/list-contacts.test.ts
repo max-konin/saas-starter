@@ -1,7 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { DbLive } from "../../../shared/db/Db.ts";
-import { fixtures } from "../../../shared/db/fixtures.ts";
+import { fixtures } from "../../../db/fixtures.ts";
 import { asMember } from "../../../test/auth.ts";
 import { useDatabase } from "../../../test/db.ts";
 import { contactsPageSize, listContacts } from "./list-contacts.ts";

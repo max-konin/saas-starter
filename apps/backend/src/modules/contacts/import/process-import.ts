@@ -1,9 +1,12 @@
 import type { ImportRowError } from "@repo/contracts/contacts/models";
 import { Effect, Option, Result, Schema } from "effect";
 import { Db } from "../../../shared/db/Db.ts";
-import { JobPermanentFailure, JobRetryableFailure } from "../../jobs/errors.ts";
-import type { JobRow } from "../../jobs/models/Job.ts";
-import type { JobHandler } from "../../jobs/runner.ts";
+import {
+  JobPermanentFailure,
+  JobRetryableFailure,
+  type JobHandler,
+  type JobRow,
+} from "../../jobs/index.ts";
 import type { NewContact } from "../models/Contact.ts";
 import { storedErrorLimit, type ContactImportRow } from "../models/ContactImport.ts";
 import * as ContactMutations from "../models/mutations.ts";

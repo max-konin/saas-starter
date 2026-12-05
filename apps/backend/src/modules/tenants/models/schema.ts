@@ -10,7 +10,7 @@ import {
   unique,
   varchar,
 } from "drizzle-orm/pg-core";
-import { users } from "../../users/models/schema.ts";
+import { users } from "../../users/index.ts";
 
 export const tenants = pgTable(
   "tenants",

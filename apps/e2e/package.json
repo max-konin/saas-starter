@@ -10,9 +10,10 @@
     "lint": "oxlint --max-warnings 0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.62.1",
+    "@playwright/test": "^1.65.2",
     "@repo/typescript-config": "workspace:*",
     "@types/node": "catalog:",
+    "monocart-reporter": "^2.15.1",
     "oxlint": "catalog:",
     "typescript": "catalog:"
   }

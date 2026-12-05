@@ -1,9 +1,9 @@
 import { DateTime, Option } from "effect";
-import type { ContactRow } from "../../modules/contacts/models/Contact.ts";
-import type { ContactNoteRow } from "../../modules/contacts/models/ContactNote.ts";
-import type { MembershipRow } from "../../modules/tenants/models/Membership.ts";
-import type { TenantRow } from "../../modules/tenants/models/Tenant.ts";
-import type { UserRow } from "../../modules/users/models/User.ts";
+import type { ContactRow } from "../modules/contacts/models/Contact.ts";
+import type { ContactNoteRow } from "../modules/contacts/models/ContactNote.ts";
+import type { MembershipRow } from "../modules/tenants/models/Membership.ts";
+import type { TenantRow } from "../modules/tenants/models/Tenant.ts";
+import type { UserRow } from "../modules/users/models/User.ts";
 
 const createdAt = DateTime.toDateUtc(Option.getOrThrow(DateTime.make("2026-01-01T00:00:00Z")));
 

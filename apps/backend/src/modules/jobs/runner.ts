@@ -1,6 +1,6 @@
 import { Cause, Duration, Effect, Exit, Layer, Option } from "effect";
-import { Headers } from "effect/unstable/http";
-import * as HttpTraceContext from "effect/unstable/http/HttpTraceContext";
+import { Headers } from "effect/http";
+import * as HttpTraceContext from "effect/http/HttpTraceContext";
 import { Db, type DbError } from "../../shared/db/Db.ts";
 import { JobPermanentFailure, JobRetryableFailure } from "./errors.ts";
 import type { JobRow } from "./models/Job.ts";

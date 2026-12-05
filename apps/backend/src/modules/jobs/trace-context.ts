@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import * as HttpTraceContext from "effect/unstable/http/HttpTraceContext";
+import * as HttpTraceContext from "effect/http/HttpTraceContext";
 
 /**
  * The current span as a W3C `traceparent`, to be stored on a job.
