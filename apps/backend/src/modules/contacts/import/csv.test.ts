@@ -1,4 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
+import { Arbitrary, Schema } from "effect";
 import { columnReader, hasColumn, parseCsv } from "./csv.ts";
 
 describe("parseCsv", () => {
@@ -134,4 +135,69 @@ describe("columnReader", () => {
     assert.isTrue(hasColumn(table.header, "email"));
     assert.isFalse(hasColumn(table.header, "firstname"));
   });
+});
+
+// Generators for the properties below. A field draws from everything a
+// spreadsheet export can put in one: each delimiter the parser guesses between,
+// quotes, both line breaks, padding, and some plain text.
+const oneOf = (pieces: ReadonlyArray<string>) => Arbitrary.schema(Schema.Literals(pieces));
+
+const textOf = (pieces: ReadonlyArray<string>, length: Arbitrary.ArrayOptions) =>
+  Arbitrary.array(oneOf(pieces), length).pipe(Arbitrary.map((parts) => parts.join("")));
+
+const awkward = ["a", "Z", "1", "@", " ", ",", ";", "\t", "|", '"', "\n", "\r\n"];
+
+const field = textOf(awkward, { maxLength: 6 });
+
+// The first column is never blank, so no row is entirely empty: those are
+// skipped on purpose ("skips blank lines rather than reporting them").
+const key = textOf(["a", "b", "1", "@", "."], { minLength: 1, maxLength: 6 });
+
+const anyRows = Arbitrary.array(Arbitrary.all([key, field, field]), { minLength: 1, maxLength: 5 });
+
+const anyFormat = Arbitrary.all({
+  delimiter: oneOf([",", ";", "\t", "|"]),
+  newline: oneOf(["\n", "\r\n"]),
+  bom: Arbitrary.schema(Schema.Boolean),
+  quoteEverything: Arbitrary.schema(Schema.Boolean),
+});
+
+type Format = typeof anyFormat extends Arbitrary.Arbitrary<infer A> ? A : never;
+
+/** Writes a table the way a spreadsheet would: quotes only where needed, or everywhere. */
+const writeCsv = (table: ReadonlyArray<ReadonlyArray<string>>, options: Format) => {
+  const cell = (value: string) =>
+    options.quoteEverything || /["\r\n]/.test(value) || value.includes(options.delimiter)
+      ? `"${value.replaceAll('"', '""')}"`
+      : value;
+
+  const text = table.map((row) => row.map(cell).join(options.delimiter)).join(options.newline);
+
+  return options.bom ? `﻿${text}` : text;
+};
+
+describe("parseCsv properties", () => {
+  it.prop(
+    "reads back any table a spreadsheet could have written",
+    { rows: anyRows, format: anyFormat },
+    ({ rows, format }) => {
+      const table = parseCsv(writeCsv([["Email", " FirstName ", "LASTNAME"], ...rows], format));
+
+      assert.deepStrictEqual(table.header, ["email", "firstname", "lastname"]);
+      assert.deepStrictEqual(
+        table.rows,
+        rows.map((row) => row.map((value) => value.trim())),
+      );
+    },
+    { arbitrary: { runs: 500 } },
+  );
+
+  it.prop(
+    "never throws, whatever the file holds",
+    { text: textOf([...awkward, "﻿", "\r"], { maxLength: 60 }) },
+    ({ text }) => {
+      parseCsv(text);
+    },
+    { arbitrary: { runs: 500 } },
+  );
 });

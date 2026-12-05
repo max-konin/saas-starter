@@ -48,11 +48,9 @@ export const parseCsv = (text: string): CsvTable => {
   }
 
   return {
-    // A byte order mark would otherwise ride along on the first column name and
-    // make `email` unfindable — Excel writes one on every export.
-    header: headerRow.map((column, index) =>
-      (index === 0 ? column.replace(/^﻿/, "") : column).toLowerCase(),
-    ),
+    // No byte order mark survives to here, though Excel writes one on every
+    // export: Papa drops it from the start of the file, and trim() would anyway.
+    header: headerRow.map((column) => column.toLowerCase()),
     rows,
   };
 };
