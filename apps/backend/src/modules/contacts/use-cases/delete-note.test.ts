@@ -2,7 +2,7 @@ import { assert, describe, it } from "@effect/vitest";
 import { Effect, Option } from "effect";
 import { NotPermitted } from "../../../shared/auth/errors.ts";
 import { DbLive } from "../../../shared/db/Db.ts";
-import { fixtures } from "../../../shared/db/fixtures.ts";
+import { fixtures } from "../../../db/fixtures.ts";
 import { asMember } from "../../../test/auth.ts";
 import { useDatabase } from "../../../test/db.ts";
 import { NoteNotFound } from "../errors.ts";

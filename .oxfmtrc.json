@@ -16,7 +16,6 @@
     "**/.output/**",
     "**/.turbo/**",
     "bun.lock",
-    "**/routeTree.gen.ts",
-    ".dependency-cruiser-known-violations.json"
+    "**/routeTree.gen.ts"
   ]
 }

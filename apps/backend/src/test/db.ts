@@ -1,8 +1,8 @@
 import { Effect } from "effect";
 import { beforeEach } from "vitest";
 import { DbLive } from "../shared/db/Db.ts";
-import { prepareDatabase } from "../shared/db/prepare.ts";
-import { seedDatabase } from "../shared/db/seed.ts";
+import { prepareDatabase } from "../db/prepare.ts";
+import { seedDatabase } from "../db/seed.ts";
 
 // Every vitest worker gets its own database (saas_starter_test_<pool id>), so test
 // files can run in parallel without trampling each other's data. The bootstrap runs

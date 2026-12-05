@@ -36,8 +36,7 @@
     "format:check": "oxfmt --check",
     "storybook": "turbo run storybook",
     "check-types": "turbo run check-types",
-    "check:architecture": "depcruise apps packages --ignore-known --output-type err",
-    "check:architecture:baseline": "depcruise-baseline apps packages",
+    "check:architecture": "depcruise apps packages --output-type err",
     "verify": "bun run format:check && bun run check:architecture && turbo run check-types lint test"
   },
   "devDependencies": {

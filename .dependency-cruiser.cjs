@@ -6,9 +6,8 @@
  * instead of waiting for a reviewer to notice. An agent optimises the change in
  * front of it; these rules are what keeps the whole system's shape in view.
  *
- * Violations that predate a rule live in `.dependency-cruiser-known-violations.json`
- * and do not fail the check; any new one does. Shrink that file, never grow it:
- * regenerate it only after fixing violations (`bun run check:architecture:baseline`).
+ * There is no baseline of tolerated violations: the repository passes every rule,
+ * and a rule that does not hold yet is fixed before it is added, not waived.
  *
  * @type {import('dependency-cruiser').IConfiguration}
  */

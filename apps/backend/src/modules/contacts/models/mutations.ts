@@ -2,7 +2,7 @@ import type { ImportRowError } from "@repo/contracts/contacts/models";
 import { and, eq, getTableColumns, sql } from "drizzle-orm";
 import { Effect, Option } from "effect";
 import { Db } from "../../../shared/db/Db.ts";
-import { users } from "../../users/models/schema.ts";
+import { users } from "../../users/index.ts";
 import { toContact, type ContactRow, type NewContact } from "./Contact.ts";
 import { toContactNote, type NewContactNote } from "./ContactNote.ts";
 import {

@@ -2,7 +2,7 @@ import type { Member } from "@repo/contracts/tenants/models";
 import { and, eq, getTableColumns } from "drizzle-orm";
 import { Effect, Option } from "effect";
 import { Db } from "../../../shared/db/Db.ts";
-import { users } from "../../users/models/schema.ts";
+import { users } from "../../users/index.ts";
 import { memberships, tenants } from "./schema.ts";
 import { toTenant } from "./Tenant.ts";
 

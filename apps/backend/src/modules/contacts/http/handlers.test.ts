@@ -6,7 +6,7 @@ import {
 } from "@repo/contracts/contacts/inputs";
 import type { ContactImport, ContactNote, ContactsPage } from "@repo/contracts/contacts/models";
 import { Effect, Schema } from "effect";
-import { fixtures } from "../../../shared/db/fixtures.ts";
+import { fixtures } from "../../../db/fixtures.ts";
 import { useDatabase } from "../../../test/db.ts";
 import { makeWebHandler } from "../../../test/http.ts";
 

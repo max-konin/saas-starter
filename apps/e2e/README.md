@@ -33,7 +33,7 @@ database of its own, so a `bun run dev` on 3000/3001 is never disturbed:
 `globalSetup` runs `db:reset` in apps/backend once — the database is created if
 missing and its schema recreated from the drizzle models — and every test starts
 with `db:seed`, so each one begins from the same fixtures. Both are the backend's
-own scripts: the seed data has one definition, in `apps/backend/src/shared/db`.
+own scripts: the seed data has one definition, in `apps/backend/src/db`.
 
 Override any of it with `E2E_WEB_PORT`, `E2E_API_PORT`, `E2E_DATABASE_URL`.
 

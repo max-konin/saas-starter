@@ -1,7 +1,7 @@
 import { and, asc, count, desc, eq } from "drizzle-orm";
 import { Effect, Option } from "effect";
 import { Db } from "../../../shared/db/Db.ts";
-import { users } from "../../users/models/schema.ts";
+import { users } from "../../users/index.ts";
 import { toContact } from "./Contact.ts";
 import { toContactImport } from "./ContactImport.ts";
 import { toContactNote } from "./ContactNote.ts";

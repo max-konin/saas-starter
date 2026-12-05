@@ -1,8 +1,8 @@
 import { BunRuntime } from "@effect/platform-bun";
 import { Config, Console, Effect, Redacted } from "effect";
 import { DbLive } from "./shared/db/Db.ts";
-import { prepareDatabase } from "./shared/db/prepare.ts";
-import { seedDatabase } from "./shared/db/seed.ts";
+import { prepareDatabase } from "./db/prepare.ts";
+import { seedDatabase } from "./db/seed.ts";
 
 /**
  * Creates the database in DATABASE_URL if it is missing, recreates its schema

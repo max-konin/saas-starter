@@ -12,9 +12,17 @@ bun run check-types
 bun run lint
 ```
 
+## Modules
+
+Each bounded context lives in `src/modules/<name>`. Another module may import
+only what its `index.ts` exports; the rest is private and may change freely.
+`src/shared` is infrastructure and knows no module. The files that do know every
+module — `app.ts`, `job-handlers.ts`, and `src/db` (all schemas, the fixtures) —
+sit at the top level. `bun run check:architecture` enforces all of this.
+
 ## Fixtures
 
-`src/shared/db/fixtures.ts` is one dataset used everywhere: the test harness
+`src/db/fixtures.ts` is one dataset used everywhere: the test harness
 reloads it before every test, the e2e run reloads it between tests, and
 `bun run db:seed` writes it into the development database. What you click
 through locally is what the tests assert against.

@@ -1,8 +1,8 @@
 import { BunRuntime } from "@effect/platform-bun";
 import { Config, Console, Effect } from "effect";
 import { DbLive } from "./shared/db/Db.ts";
-import { fixtures } from "./shared/db/fixtures.ts";
-import { seedDatabase } from "./shared/db/seed.ts";
+import { fixtures } from "./db/fixtures.ts";
+import { seedDatabase } from "./db/seed.ts";
 
 const counts = {
   users: Object.keys(fixtures.users).length,

@@ -2,7 +2,7 @@ import { assert, describe, it, afterAll } from "@effect/vitest";
 import { CreateTenantInput } from "@repo/contracts/tenants/inputs";
 import { Effect, Schema } from "effect";
 import { DbLive } from "../../../shared/db/Db.ts";
-import { fixtures } from "../../../shared/db/fixtures.ts";
+import { fixtures } from "../../../db/fixtures.ts";
 import { useDatabase } from "../../../test/db.ts";
 import { makeWebHandler } from "../../../test/http.ts";
 import { findMembership, listTenantsFor } from "../models/queries.ts";
