@@ -9,5 +9,18 @@ export default defineConfig({
      * statement it issued — and drops the rest.
      */
     silent: "passed-only",
+    /**
+     * Istanbul rather than V8: these tests run on Bun, which has no V8 to ask,
+     * while istanbul counts with code it adds to the source. The JSON reports
+     * are what CI turns into the pull request comment.
+     */
+    coverage: {
+      enabled: true,
+      provider: "istanbul",
+      include: ["src/**/*.ts"],
+      exclude: ["src/**/*.test.ts", "src/test/**"],
+      reporter: ["text-summary", "json-summary", "json"],
+      reportOnFailure: true,
+    },
   },
 });

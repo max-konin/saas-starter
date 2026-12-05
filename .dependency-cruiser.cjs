@@ -59,7 +59,7 @@ module.exports = {
       comment:
         "@repo/policies is evaluated by both the API and the console, so it depends on nothing " +
         "but itself — see its README.",
-      from: { path: "^packages/policies/", pathNot: "\\.test\\.ts$" },
+      from: { path: "^packages/policies/src/", pathNot: "\\.test\\.ts$" },
       to: { pathNot: "^packages/policies/" },
     },
     {

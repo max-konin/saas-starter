@@ -40,6 +40,16 @@ Override any of it with `E2E_WEB_PORT`, `E2E_API_PORT`, `E2E_DATABASE_URL`.
 Because the database is shared and rewritten between tests, the suite runs with
 a single worker.
 
+## Coverage
+
+Every run measures the console's client code — what the browser ran, mapped
+back to `apps/web/src` through Vite's source maps. An automatic fixture in
+`tests/support/test.ts` records it per test with Playwright's `page.coverage`
+(Chromium only); monocart-reporter merges it into `coverage/` (`index.html`,
+plus the Markdown summary CI posts to the pull request). Files no test loaded
+count as uncovered; `*.server.ts`, stories and the generated route tree are left
+out. Server code is not measured here — the backend's own tests do that.
+
 ## Writing a test
 
 ```ts

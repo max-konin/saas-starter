@@ -33,6 +33,7 @@
     "@types/bun": "^1.4.5",
     "@types/node": "catalog:",
     "@types/papaparse": "^5.5.2",
+    "@vitest/coverage-istanbul": "catalog:",
     "drizzle-kit": "catalog:",
     "oxlint": "1.96.0",
     "oxlint-tsgolint": "7.0.2009",
