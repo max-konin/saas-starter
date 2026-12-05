@@ -1,0 +1,52 @@
+# The same `bun run verify` a developer — or an agent — runs locally. CI adds
+# nothing of its own, so a green local run predicts a green check here.
+#
+# Make the `verify` job a required status check on main (Settings → Rules →
+# Rulesets), or it only reports and blocks nothing.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # tests derive one database per vitest worker from this URL
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/saas_starter_dev
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+
+      - run: bun install --frozen-lockfile
+
+      - run: bun run verify

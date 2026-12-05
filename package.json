@@ -7,23 +7,23 @@
       "packages/*"
     ],
     "catalog": {
-      "@effect/platform-bun": "4.0.0-rc.111",
-      "@effect/vitest": "4.0.0-rc.111",
-      "@tanstack/react-form": "^1.33.5",
-      "@tanstack/react-query": "^5.102.2",
-      "@tanstack/react-query-devtools": "^5.102.2",
-      "@tanstack/react-router-ssr-query": "^1.167.1",
-      "@types/node": "^22.15.3",
-      "@types/react": "19.2.2",
-      "@types/react-dom": "19.2.2",
-      "drizzle-kit": "^0.31.10",
-      "drizzle-orm": "^0.45.2",
-      "effect": "4.0.0-rc.111",
-      "oxlint": "^1.79.0",
-      "react": "^19.2.0",
-      "react-dom": "^19.2.0",
-      "typescript": "7.0.2",
-      "vitest": "^4.1.11"
+      "@effect/platform-bun": "4.2.0",
+      "@effect/vitest": "4.2.0",
+      "@tanstack/react-form": "^1.33.6",
+      "@tanstack/react-query": "^5.108.4",
+      "@tanstack/react-query-devtools": "^5.108.4",
+      "@tanstack/react-router-ssr-query": "^1.167.3",
+      "@types/node": "^26.6.11",
+      "@types/react": "19.3.3",
+      "@types/react-dom": "19.3.0",
+      "drizzle-kit": "^0.31.11",
+      "drizzle-orm": "^0.45.4",
+      "effect": "4.2.0",
+      "oxlint": "^1.96.0",
+      "react": "^19.3.1",
+      "react-dom": "^19.3.1",
+      "typescript": "7.1.1-rc",
+      "vitest": "^5.1.2"
     }
   },
   "scripts": {
@@ -35,12 +35,16 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "storybook": "turbo run storybook",
-    "check-types": "turbo run check-types"
+    "check-types": "turbo run check-types",
+    "check:architecture": "depcruise apps packages --ignore-known --output-type err",
+    "check:architecture:baseline": "depcruise-baseline apps packages",
+    "verify": "bun run format:check && bun run check:architecture && turbo run check-types lint test"
   },
   "devDependencies": {
-    "oxfmt": "^0.64.0",
+    "dependency-cruiser": "^18.9.0",
+    "oxfmt": "^0.81.0",
     "oxlint": "catalog:",
-    "turbo": "^2.10.11",
+    "turbo": "^2.11.13",
     "typescript": "catalog:"
   },
   "devEngines": {

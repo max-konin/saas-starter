@@ -11,5 +11,12 @@
   "bracketSameLine": false,
   "arrowParens": "always",
   "endOfLine": "lf",
-  "ignorePatterns": ["**/dist/**", "**/.output/**", "**/.turbo/**", "bun.lock"]
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/.output/**",
+    "**/.turbo/**",
+    "bun.lock",
+    "**/routeTree.gen.ts",
+    ".dependency-cruiser-known-violations.json"
+  ]
 }

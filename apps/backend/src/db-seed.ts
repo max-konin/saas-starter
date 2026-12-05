@@ -12,7 +12,7 @@ const counts = {
 
 const program = Effect.gen(function* () {
   // The seed truncates before it inserts, so refuse to point it at production.
-  const environment = yield* Config.string("NODE_ENV").pipe(Config.withDefault("development"));
+  const environment = yield* Config.String("NODE_ENV").pipe(Config.withDefault("development"));
 
   if (environment === "production") {
     return yield* Effect.die("db:seed truncates tables and will not run with NODE_ENV=production");

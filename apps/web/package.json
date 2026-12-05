@@ -13,7 +13,7 @@
     "storybook": "storybook dev -p 6006 --no-open"
   },
   "dependencies": {
-    "@chakra-ui/react": "^3.36.1",
+    "@chakra-ui/react": "^3.38.0",
     "@emotion/react": "^11.14.0",
     "@repo/api-client": "workspace:*",
     "@repo/contracts": "workspace:*",
@@ -21,9 +21,9 @@
     "@repo/policies": "workspace:*",
     "@tanstack/react-form": "catalog:",
     "@tanstack/react-query": "catalog:",
-    "@tanstack/react-router": "^1.170.32",
+    "@tanstack/react-router": "^1.170.46",
     "@tanstack/react-router-ssr-query": "catalog:",
-    "@tanstack/react-start": "^1.168.49",
+    "@tanstack/react-start": "^1.170.0",
     "effect": "catalog:",
     "next-themes": "^0.4.6",
     "react": "catalog:",
@@ -33,18 +33,18 @@
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
     "@standard-schema/spec": "^1.1.0",
-    "@storybook/addon-docs": "^10.5.10",
-    "@storybook/react-vite": "^10.5.10",
+    "@storybook/addon-docs": "^11.0.2",
+    "@storybook/react-vite": "^11.0.2",
     "@tanstack/react-query-devtools": "catalog:",
-    "@tanstack/react-router-devtools": "^1.167.1",
+    "@tanstack/react-router-devtools": "^1.167.4",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "@vitejs/plugin-react": "^6.1.0",
-    "nitro": "^3.0.260610-beta",
+    "@vitejs/plugin-react": "^6.3.1",
+    "nitro": "^3.0.261103-rc",
     "oxlint": "catalog:",
-    "storybook": "^10.5.10",
+    "storybook": "^11.0.2",
     "typescript": "catalog:",
-    "vite": "^8.2.2"
+    "vite": "^8.4.1"
   }
 }

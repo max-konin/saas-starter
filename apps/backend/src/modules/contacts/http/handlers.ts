@@ -1,5 +1,5 @@
 import { Api } from "@repo/contracts/api";
-import { HttpApiBuilder } from "effect/unstable/httpapi";
+import { HttpApiBuilder } from "effect/http-api";
 import { addNote } from "../use-cases/add-note.ts";
 import { createContact } from "../use-cases/create-contact.ts";
 import { deleteContact } from "../use-cases/delete-contact.ts";

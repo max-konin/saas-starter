@@ -56,6 +56,10 @@ click and the work it caused appear on one trace.
   [Oxfmt](https://oxc.rs/docs/guide/usage/formatter) for formatting
 - [Vitest](https://vitest.dev) for unit and integration tests (`bun run test`),
   Playwright for end-to-end tests (`bun run test:e2e`)
+- [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) for architecture
+  rules (`.dependency-cruiser.cjs`, `bun run check:architecture`)
+- `bun run verify` runs every check above except e2e — the one command to run
+  before pushing, and the one CI runs
 - Dependency versions live in the workspace `catalog` in `package.json`; internal
   packages reference each other with `workspace:*`
 

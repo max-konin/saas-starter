@@ -1,5 +1,5 @@
 import { Layer } from "effect";
-import { HttpRouter } from "effect/unstable/http";
+import { HttpRouter } from "effect/http";
 import { AppRoutes } from "../app.ts";
 import { DbLive } from "../shared/db/Db.ts";
 

@@ -23,6 +23,12 @@ const authHeaders = (user: { id: number }, tenant: { id: number }) => ({
   "x-tenant-id": String(tenant.id),
 });
 
+const editNoteRequest = (user: { id: number }) => ({
+  method: "PATCH",
+  headers: { ...authHeaders(user, tenants.acme), "content-type": "application/json" },
+  body: encodeContactNoteInput({ body: "Renewal moved to April." }),
+});
+
 useDatabase();
 
 describe("contacts module", () => {
@@ -327,14 +333,9 @@ describe("contacts module", () => {
   it.effect("PATCH a note: 403 for another member, 200 for its author", () =>
     Effect.gen(function* () {
       const url = `http://localhost/contacts/${contacts.ada.id}/notes/${contactNotes.bobOnAda.id}`;
-      const init = (user: { id: number }) => ({
-        method: "PATCH",
-        headers: { ...authHeaders(user, tenants.acme), "content-type": "application/json" },
-        body: encodeContactNoteInput({ body: "Renewal moved to April." }),
-      });
 
-      const refused = yield* request(url, init(users.carol));
-      const edited = yield* request(url, init(users.bob));
+      const refused = yield* request(url, editNoteRequest(users.carol));
+      const edited = yield* request(url, editNoteRequest(users.bob));
 
       assert.strictEqual(refused.status, 403);
       assert.strictEqual(edited.status, 200);

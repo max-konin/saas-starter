@@ -1,4 +1,4 @@
-import { HttpApi } from "effect/unstable/httpapi";
+import { HttpApi } from "effect/http-api";
 import { ContactsGroup } from "./contacts/api.ts";
 import { CurrentTenantGroup, TenantsGroup } from "./tenants/api.ts";
 

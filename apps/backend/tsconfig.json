@@ -27,10 +27,15 @@
           "instanceOfSchema": "warning",
           "newPromise": "warning",
           "nodeBuiltinImport": "warning",
-          "preferSchemaOverJson": "warning",
+          "globalJson": "warning",
+          "globalJsonInEffect": "warning",
           "processEnv": "warning",
           "processEnvInEffect": "warning",
-          "unsafeEffectTypeAssertion": "warning"
+          "unsafeEffectTypeAssertion": "warning",
+          // Effect 4 marks its whole HTTP stack, BunRuntime.runMain and @effect/vitest
+          // as unstable, and there is no stable API to move to — the warning would
+          // fire on every handler and test without telling us anything
+          "unstableApiUsage": "off"
         }
       }
     ]

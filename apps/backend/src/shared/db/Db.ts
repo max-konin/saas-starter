@@ -110,8 +110,8 @@ const makeDb = (client: DrizzleClient, options: QueryLogOptions): DbShape => ({
 export const DbLive = Layer.effect(
   Db,
   Effect.gen(function* () {
-    const url = yield* Config.redacted("DATABASE_URL");
-    const logParams = yield* Config.boolean("LOG_SQL_PARAMS").pipe(Config.withDefault(false));
+    const url = yield* Config.Redacted("DATABASE_URL");
+    const logParams = yield* Config.Boolean("LOG_SQL_PARAMS").pipe(Config.withDefault(false));
 
     const sql = yield* Effect.acquireRelease(
       Effect.sync(() => new SQL({ url: Redacted.value(url), max: 5 })),

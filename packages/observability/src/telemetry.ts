@@ -1,6 +1,6 @@
 import { Config, Effect, Layer, Logger, Option, References } from "effect";
-import { FetchHttpClient } from "effect/unstable/http";
-import { Otlp } from "effect/unstable/observability";
+import { FetchHttpClient } from "effect/http";
+import { Otlp } from "effect/observability";
 
 export interface TelemetryOptions {
   /**
@@ -50,7 +50,7 @@ export const telemetryLayer = (options: TelemetryOptions): Layer.Layer<never> =>
 const exporterLayer = ({ serviceName }: TelemetryOptions) =>
   Layer.unwrap(
     Effect.gen(function* () {
-      const endpoint = yield* Config.option(Config.url("OTEL_EXPORTER_OTLP_ENDPOINT"));
+      const endpoint = yield* Config.option(Config.URL("OTEL_EXPORTER_OTLP_ENDPOINT"));
 
       if (Option.isNone(endpoint)) {
         return Layer.empty;
@@ -76,7 +76,7 @@ const exporterLayer = ({ serviceName }: TelemetryOptions) =>
  */
 const LoggerLive = Layer.unwrap(
   Effect.gen(function* () {
-    const format = yield* Config.literals(["pretty", "json"], "LOG_FORMAT").pipe(
+    const format = yield* Config.Literals(["pretty", "json"], "LOG_FORMAT").pipe(
       Config.withDefault("pretty" as const),
     );
 
@@ -86,7 +86,7 @@ const LoggerLive = Layer.unwrap(
 
 const LogLevelLive = Layer.unwrap(
   Effect.gen(function* () {
-    const level = yield* Config.logLevel("LOG_LEVEL").pipe(Config.withDefault("Info" as const));
+    const level = yield* Config.LogLevel("LOG_LEVEL").pipe(Config.withDefault("Info" as const));
 
     return Layer.succeed(References.MinimumLogLevel)(level);
   }),
