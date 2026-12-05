@@ -25,6 +25,8 @@ const rules: ReadonlyArray<readonly [string, (actor: Actor) => boolean]> = [
   ["ContactsPolicy.canCreate", ContactsPolicy.canCreate],
   ["ContactsPolicy.canDelete", ContactsPolicy.canDelete],
   ["ContactsPolicy.canImport", ContactsPolicy.canImport],
+  ["ContactNotesPolicy.canView", ContactNotesPolicy.canView],
+  ["ContactNotesPolicy.canCreate", ContactNotesPolicy.canCreate],
   ...[self, other].flatMap((authorId) => [
     [
       `ContactNotesPolicy.canEdit(author ${authorId})`,

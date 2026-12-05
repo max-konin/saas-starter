@@ -29,6 +29,13 @@ describe("ContactsPolicy", () => {
 const note = { authorId: 3 };
 
 describe("ContactNotesPolicy", () => {
+  it("canView and canCreate allow every member", () => {
+    for (const role of ["owner", "admin", "member"] as const) {
+      assert.isTrue(ContactNotesPolicy.canView(actor(role)));
+      assert.isTrue(ContactNotesPolicy.canCreate(actor(role)));
+    }
+  });
+
   it("canEdit and canDelete allow the author, whatever their role", () => {
     assert.isTrue(ContactNotesPolicy.canEdit(note)(actor("member", 3)));
     assert.isTrue(ContactNotesPolicy.canDelete(note)(actor("member", 3)));

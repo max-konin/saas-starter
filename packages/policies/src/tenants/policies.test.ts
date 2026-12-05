@@ -5,6 +5,16 @@ import { TenantsPolicy } from "./policies.ts";
 const actor = (role: Role, userId = 1): Actor => ({ userId, role });
 
 describe("TenantsPolicy", () => {
+  it("canCreate allows anyone signed in", () => {
+    assert.isTrue(TenantsPolicy.canCreate({ userId: 1 }));
+  });
+
+  it("canListMembers allows every member", () => {
+    for (const role of ["owner", "admin", "member"] as const) {
+      assert.isTrue(TenantsPolicy.canListMembers(actor(role)));
+    }
+  });
+
   it("canDelete allows only the owner", () => {
     assert.isTrue(TenantsPolicy.canDelete(actor("owner")));
     assert.isFalse(TenantsPolicy.canDelete(actor("admin")));
